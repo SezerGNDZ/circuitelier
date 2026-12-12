@@ -1,0 +1,8 @@
+/target
+*.exe
+*.pdb
+i18n/*.missing.json
+i18n/frag/
+.DS_Store
+Thumbs.db
+/.cargo/

@@ -1,0 +1,2934 @@
+{
+  "main": {
+    "components": [
+      {
+        "id": 1,
+        "kind": "Clock",
+        "x": 0,
+        "y": 7,
+        "label": "CLOCK",
+        "on": false,
+        "period": 20,
+        "value": 0,
+        "rot": 0,
+        "param": 0.0
+      },
+      {
+        "id": 2,
+        "kind": "Custom",
+        "x": 5,
+        "y": 4,
+        "def": "PC",
+        "on": false,
+        "period": 10,
+        "value": 0,
+        "rot": 0,
+        "param": 0.0
+      },
+      {
+        "id": 3,
+        "kind": "Hex",
+        "x": 6,
+        "y": 16,
+        "label": "PC",
+        "on": false,
+        "period": 10,
+        "value": 0,
+        "rot": 0,
+        "param": 0.0
+      },
+      {
+        "id": 4,
+        "kind": "Rom",
+        "x": 15,
+        "y": 4,
+        "label": "PROGRAM",
+        "on": false,
+        "period": 10,
+        "value": 0,
+        "data": "21 10 11 80 30 51 AE 80 12 31 10 32 11 94 C0",
+        "rot": 0,
+        "param": 0.0,
+        "code": "; Fibonacci: 1 1 2 3 5 8 13 ... as long as it fits in 4 bits\n        LDI 1\n        ST 0        ; a = 1\n        ST 1        ; b = 1\n        OUT\nloop:   LD 0\n        ADD 1       ; A = a + b\n        JC done     ; went past 15 -> stop\n        OUT\n        ST 2        ; t = a + b\n        LD 1\n        ST 0        ; a = b\n        LD 2\n        ST 1        ; b = t\n        JMP loop\ndone:   HLT\n"
+      },
+      {
+        "id": 5,
+        "kind": "Custom",
+        "x": 15,
+        "y": 23,
+        "def": "CONTROL",
+        "on": false,
+        "period": 10,
+        "value": 0,
+        "rot": 0,
+        "param": 0.0
+      },
+      {
+        "id": 6,
+        "kind": "Custom",
+        "x": 28,
+        "y": 4,
+        "label": "B select",
+        "def": "MUX4B",
+        "on": false,
+        "period": 10,
+        "value": 0,
+        "rot": 0,
+        "param": 0.0
+      },
+      {
+        "id": 7,
+        "kind": "Ram",
+        "x": 28,
+        "y": 23,
+        "label": "RAM",
+        "on": false,
+        "period": 10,
+        "value": 0,
+        "rot": 0,
+        "param": 0.0
+      },
+      {
+        "id": 8,
+        "kind": "Alu4",
+        "x": 39,
+        "y": 4,
+        "label": "ALU",
+        "on": false,
+        "period": 10,
+        "value": 0,
+        "rot": 0,
+        "param": 0.0
+      },
+      {
+        "id": 9,
+        "kind": "Custom",
+        "x": 50,
+        "y": 4,
+        "label": "A select",
+        "def": "MUX4B",
+        "on": false,
+        "period": 10,
+        "value": 0,
+        "rot": 0,
+        "param": 0.0
+      },
+      {
+        "id": 10,
+        "kind": "Custom",
+        "x": 50,
+        "y": 25,
+        "def": "FLAGS",
+        "on": false,
+        "period": 10,
+        "value": 0,
+        "rot": 0,
+        "param": 0.0
+      },
+      {
+        "id": 11,
+        "kind": "Reg4",
+        "x": 61,
+        "y": 5,
+        "label": "A",
+        "on": false,
+        "period": 10,
+        "value": 0,
+        "rot": 0,
+        "param": 0.0
+      },
+      {
+        "id": 12,
+        "kind": "Hex",
+        "x": 62,
+        "y": 16,
+        "label": "A",
+        "on": false,
+        "period": 10,
+        "value": 0,
+        "rot": 0,
+        "param": 0.0
+      },
+      {
+        "id": 13,
+        "kind": "Reg4",
+        "x": 71,
+        "y": 5,
+        "label": "OUTPUT",
+        "on": false,
+        "period": 10,
+        "value": 0,
+        "rot": 0,
+        "param": 0.0
+      },
+      {
+        "id": 14,
+        "kind": "NumDisp",
+        "x": 80,
+        "y": 4,
+        "label": "DISPLAY",
+        "on": false,
+        "period": 10,
+        "value": 0,
+        "rot": 0,
+        "param": 0.0
+      }
+    ],
+    "wires": [
+      {
+        "id": 15,
+        "a": {
+          "comp": 1,
+          "pin": "Q"
+        },
+        "b": {
+          "comp": 2,
+          "pin": "CLK"
+        }
+      },
+      {
+        "id": 16,
+        "a": {
+          "comp": 5,
+          "pin": "JUMP"
+        },
+        "b": {
+          "comp": 2,
+          "pin": "JMP"
+        }
+      },
+      {
+        "id": 17,
+        "a": {
+          "comp": 5,
+          "pin": "RUN"
+        },
+        "b": {
+          "comp": 2,
+          "pin": "RUN"
+        }
+      },
+      {
+        "id": 18,
+        "a": {
+          "comp": 5,
+          "pin": "WA"
+        },
+        "b": {
+          "comp": 11,
+          "pin": "LD"
+        }
+      },
+      {
+        "id": 19,
+        "a": {
+          "comp": 1,
+          "pin": "Q"
+        },
+        "b": {
+          "comp": 11,
+          "pin": "CLK"
+        }
+      },
+      {
+        "id": 20,
+        "a": {
+          "comp": 5,
+          "pin": "ST"
+        },
+        "b": {
+          "comp": 7,
+          "pin": "WE"
+        }
+      },
+      {
+        "id": 21,
+        "a": {
+          "comp": 1,
+          "pin": "Q"
+        },
+        "b": {
+          "comp": 7,
+          "pin": "CLK"
+        }
+      },
+      {
+        "id": 22,
+        "a": {
+          "comp": 8,
+          "pin": "C"
+        },
+        "b": {
+          "comp": 10,
+          "pin": "CI"
+        }
+      },
+      {
+        "id": 23,
+        "a": {
+          "comp": 8,
+          "pin": "Z"
+        },
+        "b": {
+          "comp": 10,
+          "pin": "ZI"
+        }
+      },
+      {
+        "id": 24,
+        "a": {
+          "comp": 5,
+          "pin": "ARI"
+        },
+        "b": {
+          "comp": 10,
+          "pin": "EN"
+        }
+      },
+      {
+        "id": 25,
+        "a": {
+          "comp": 1,
+          "pin": "Q"
+        },
+        "b": {
+          "comp": 10,
+          "pin": "CLK"
+        }
+      },
+      {
+        "id": 26,
+        "a": {
+          "comp": 10,
+          "pin": "C"
+        },
+        "b": {
+          "comp": 5,
+          "pin": "C"
+        }
+      },
+      {
+        "id": 27,
+        "a": {
+          "comp": 10,
+          "pin": "Z"
+        },
+        "b": {
+          "comp": 5,
+          "pin": "Z"
+        }
+      },
+      {
+        "id": 28,
+        "a": {
+          "comp": 4,
+          "pin": "Q4"
+        },
+        "b": {
+          "comp": 6,
+          "pin": "S"
+        }
+      },
+      {
+        "id": 29,
+        "a": {
+          "comp": 4,
+          "pin": "Q5"
+        },
+        "b": {
+          "comp": 8,
+          "pin": "OP0"
+        }
+      },
+      {
+        "id": 30,
+        "a": {
+          "comp": 4,
+          "pin": "Q6"
+        },
+        "b": {
+          "comp": 9,
+          "pin": "S"
+        }
+      },
+      {
+        "id": 31,
+        "a": {
+          "comp": 5,
+          "pin": "OUT"
+        },
+        "b": {
+          "comp": 13,
+          "pin": "LD"
+        }
+      },
+      {
+        "id": 32,
+        "a": {
+          "comp": 1,
+          "pin": "Q"
+        },
+        "b": {
+          "comp": 13,
+          "pin": "CLK"
+        }
+      },
+      {
+        "id": 33,
+        "a": {
+          "comp": 2,
+          "pin": "P0"
+        },
+        "b": {
+          "comp": 4,
+          "pin": "A0"
+        }
+      },
+      {
+        "id": 34,
+        "a": {
+          "comp": 2,
+          "pin": "P0"
+        },
+        "b": {
+          "comp": 3,
+          "pin": "1"
+        }
+      },
+      {
+        "id": 35,
+        "a": {
+          "comp": 4,
+          "pin": "Q0"
+        },
+        "b": {
+          "comp": 2,
+          "pin": "J0"
+        }
+      },
+      {
+        "id": 36,
+        "a": {
+          "comp": 4,
+          "pin": "Q4"
+        },
+        "b": {
+          "comp": 5,
+          "pin": "OP0"
+        }
+      },
+      {
+        "id": 37,
+        "a": {
+          "comp": 4,
+          "pin": "Q0"
+        },
+        "b": {
+          "comp": 6,
+          "pin": "A0"
+        }
+      },
+      {
+        "id": 38,
+        "a": {
+          "comp": 7,
+          "pin": "Q0"
+        },
+        "b": {
+          "comp": 6,
+          "pin": "B0"
+        }
+      },
+      {
+        "id": 39,
+        "a": {
+          "comp": 4,
+          "pin": "Q0"
+        },
+        "b": {
+          "comp": 7,
+          "pin": "A0"
+        }
+      },
+      {
+        "id": 40,
+        "a": {
+          "comp": 11,
+          "pin": "Q0"
+        },
+        "b": {
+          "comp": 8,
+          "pin": "A0"
+        }
+      },
+      {
+        "id": 41,
+        "a": {
+          "comp": 6,
+          "pin": "Q0"
+        },
+        "b": {
+          "comp": 8,
+          "pin": "B0"
+        }
+      },
+      {
+        "id": 42,
+        "a": {
+          "comp": 6,
+          "pin": "Q0"
+        },
+        "b": {
+          "comp": 9,
+          "pin": "A0"
+        }
+      },
+      {
+        "id": 43,
+        "a": {
+          "comp": 8,
+          "pin": "R0"
+        },
+        "b": {
+          "comp": 9,
+          "pin": "B0"
+        }
+      },
+      {
+        "id": 44,
+        "a": {
+          "comp": 9,
+          "pin": "Q0"
+        },
+        "b": {
+          "comp": 11,
+          "pin": "D0"
+        }
+      },
+      {
+        "id": 45,
+        "a": {
+          "comp": 11,
+          "pin": "Q0"
+        },
+        "b": {
+          "comp": 7,
+          "pin": "D0"
+        }
+      },
+      {
+        "id": 46,
+        "a": {
+          "comp": 11,
+          "pin": "Q0"
+        },
+        "b": {
+          "comp": 12,
+          "pin": "1"
+        }
+      },
+      {
+        "id": 47,
+        "a": {
+          "comp": 11,
+          "pin": "Q0"
+        },
+        "b": {
+          "comp": 13,
+          "pin": "D0"
+        }
+      },
+      {
+        "id": 48,
+        "a": {
+          "comp": 13,
+          "pin": "Q0"
+        },
+        "b": {
+          "comp": 14,
+          "pin": "D0"
+        }
+      },
+      {
+        "id": 49,
+        "a": {
+          "comp": 2,
+          "pin": "P1"
+        },
+        "b": {
+          "comp": 4,
+          "pin": "A1"
+        }
+      },
+      {
+        "id": 50,
+        "a": {
+          "comp": 2,
+          "pin": "P1"
+        },
+        "b": {
+          "comp": 3,
+          "pin": "2"
+        }
+      },
+      {
+        "id": 51,
+        "a": {
+          "comp": 4,
+          "pin": "Q1"
+        },
+        "b": {
+          "comp": 2,
+          "pin": "J1"
+        }
+      },
+      {
+        "id": 52,
+        "a": {
+          "comp": 4,
+          "pin": "Q5"
+        },
+        "b": {
+          "comp": 5,
+          "pin": "OP1"
+        }
+      },
+      {
+        "id": 53,
+        "a": {
+          "comp": 4,
+          "pin": "Q1"
+        },
+        "b": {
+          "comp": 6,
+          "pin": "A1"
+        }
+      },
+      {
+        "id": 54,
+        "a": {
+          "comp": 7,
+          "pin": "Q1"
+        },
+        "b": {
+          "comp": 6,
+          "pin": "B1"
+        }
+      },
+      {
+        "id": 55,
+        "a": {
+          "comp": 4,
+          "pin": "Q1"
+        },
+        "b": {
+          "comp": 7,
+          "pin": "A1"
+        }
+      },
+      {
+        "id": 56,
+        "a": {
+          "comp": 11,
+          "pin": "Q1"
+        },
+        "b": {
+          "comp": 8,
+          "pin": "A1"
+        }
+      },
+      {
+        "id": 57,
+        "a": {
+          "comp": 6,
+          "pin": "Q1"
+        },
+        "b": {
+          "comp": 8,
+          "pin": "B1"
+        }
+      },
+      {
+        "id": 58,
+        "a": {
+          "comp": 6,
+          "pin": "Q1"
+        },
+        "b": {
+          "comp": 9,
+          "pin": "A1"
+        }
+      },
+      {
+        "id": 59,
+        "a": {
+          "comp": 8,
+          "pin": "R1"
+        },
+        "b": {
+          "comp": 9,
+          "pin": "B1"
+        }
+      },
+      {
+        "id": 60,
+        "a": {
+          "comp": 9,
+          "pin": "Q1"
+        },
+        "b": {
+          "comp": 11,
+          "pin": "D1"
+        }
+      },
+      {
+        "id": 61,
+        "a": {
+          "comp": 11,
+          "pin": "Q1"
+        },
+        "b": {
+          "comp": 7,
+          "pin": "D1"
+        }
+      },
+      {
+        "id": 62,
+        "a": {
+          "comp": 11,
+          "pin": "Q1"
+        },
+        "b": {
+          "comp": 12,
+          "pin": "2"
+        }
+      },
+      {
+        "id": 63,
+        "a": {
+          "comp": 11,
+          "pin": "Q1"
+        },
+        "b": {
+          "comp": 13,
+          "pin": "D1"
+        }
+      },
+      {
+        "id": 64,
+        "a": {
+          "comp": 13,
+          "pin": "Q1"
+        },
+        "b": {
+          "comp": 14,
+          "pin": "D1"
+        }
+      },
+      {
+        "id": 65,
+        "a": {
+          "comp": 2,
+          "pin": "P2"
+        },
+        "b": {
+          "comp": 4,
+          "pin": "A2"
+        }
+      },
+      {
+        "id": 66,
+        "a": {
+          "comp": 2,
+          "pin": "P2"
+        },
+        "b": {
+          "comp": 3,
+          "pin": "4"
+        }
+      },
+      {
+        "id": 67,
+        "a": {
+          "comp": 4,
+          "pin": "Q2"
+        },
+        "b": {
+          "comp": 2,
+          "pin": "J2"
+        }
+      },
+      {
+        "id": 68,
+        "a": {
+          "comp": 4,
+          "pin": "Q6"
+        },
+        "b": {
+          "comp": 5,
+          "pin": "OP2"
+        }
+      },
+      {
+        "id": 69,
+        "a": {
+          "comp": 4,
+          "pin": "Q2"
+        },
+        "b": {
+          "comp": 6,
+          "pin": "A2"
+        }
+      },
+      {
+        "id": 70,
+        "a": {
+          "comp": 7,
+          "pin": "Q2"
+        },
+        "b": {
+          "comp": 6,
+          "pin": "B2"
+        }
+      },
+      {
+        "id": 71,
+        "a": {
+          "comp": 4,
+          "pin": "Q2"
+        },
+        "b": {
+          "comp": 7,
+          "pin": "A2"
+        }
+      },
+      {
+        "id": 72,
+        "a": {
+          "comp": 11,
+          "pin": "Q2"
+        },
+        "b": {
+          "comp": 8,
+          "pin": "A2"
+        }
+      },
+      {
+        "id": 73,
+        "a": {
+          "comp": 6,
+          "pin": "Q2"
+        },
+        "b": {
+          "comp": 8,
+          "pin": "B2"
+        }
+      },
+      {
+        "id": 74,
+        "a": {
+          "comp": 6,
+          "pin": "Q2"
+        },
+        "b": {
+          "comp": 9,
+          "pin": "A2"
+        }
+      },
+      {
+        "id": 75,
+        "a": {
+          "comp": 8,
+          "pin": "R2"
+        },
+        "b": {
+          "comp": 9,
+          "pin": "B2"
+        }
+      },
+      {
+        "id": 76,
+        "a": {
+          "comp": 9,
+          "pin": "Q2"
+        },
+        "b": {
+          "comp": 11,
+          "pin": "D2"
+        }
+      },
+      {
+        "id": 77,
+        "a": {
+          "comp": 11,
+          "pin": "Q2"
+        },
+        "b": {
+          "comp": 7,
+          "pin": "D2"
+        }
+      },
+      {
+        "id": 78,
+        "a": {
+          "comp": 11,
+          "pin": "Q2"
+        },
+        "b": {
+          "comp": 12,
+          "pin": "4"
+        }
+      },
+      {
+        "id": 79,
+        "a": {
+          "comp": 11,
+          "pin": "Q2"
+        },
+        "b": {
+          "comp": 13,
+          "pin": "D2"
+        }
+      },
+      {
+        "id": 80,
+        "a": {
+          "comp": 13,
+          "pin": "Q2"
+        },
+        "b": {
+          "comp": 14,
+          "pin": "D2"
+        }
+      },
+      {
+        "id": 81,
+        "a": {
+          "comp": 2,
+          "pin": "P3"
+        },
+        "b": {
+          "comp": 4,
+          "pin": "A3"
+        }
+      },
+      {
+        "id": 82,
+        "a": {
+          "comp": 2,
+          "pin": "P3"
+        },
+        "b": {
+          "comp": 3,
+          "pin": "8"
+        }
+      },
+      {
+        "id": 83,
+        "a": {
+          "comp": 4,
+          "pin": "Q3"
+        },
+        "b": {
+          "comp": 2,
+          "pin": "J3"
+        }
+      },
+      {
+        "id": 84,
+        "a": {
+          "comp": 4,
+          "pin": "Q7"
+        },
+        "b": {
+          "comp": 5,
+          "pin": "OP3"
+        }
+      },
+      {
+        "id": 85,
+        "a": {
+          "comp": 4,
+          "pin": "Q3"
+        },
+        "b": {
+          "comp": 6,
+          "pin": "A3"
+        }
+      },
+      {
+        "id": 86,
+        "a": {
+          "comp": 7,
+          "pin": "Q3"
+        },
+        "b": {
+          "comp": 6,
+          "pin": "B3"
+        }
+      },
+      {
+        "id": 87,
+        "a": {
+          "comp": 4,
+          "pin": "Q3"
+        },
+        "b": {
+          "comp": 7,
+          "pin": "A3"
+        }
+      },
+      {
+        "id": 88,
+        "a": {
+          "comp": 11,
+          "pin": "Q3"
+        },
+        "b": {
+          "comp": 8,
+          "pin": "A3"
+        }
+      },
+      {
+        "id": 89,
+        "a": {
+          "comp": 6,
+          "pin": "Q3"
+        },
+        "b": {
+          "comp": 8,
+          "pin": "B3"
+        }
+      },
+      {
+        "id": 90,
+        "a": {
+          "comp": 6,
+          "pin": "Q3"
+        },
+        "b": {
+          "comp": 9,
+          "pin": "A3"
+        }
+      },
+      {
+        "id": 91,
+        "a": {
+          "comp": 8,
+          "pin": "R3"
+        },
+        "b": {
+          "comp": 9,
+          "pin": "B3"
+        }
+      },
+      {
+        "id": 92,
+        "a": {
+          "comp": 9,
+          "pin": "Q3"
+        },
+        "b": {
+          "comp": 11,
+          "pin": "D3"
+        }
+      },
+      {
+        "id": 93,
+        "a": {
+          "comp": 11,
+          "pin": "Q3"
+        },
+        "b": {
+          "comp": 7,
+          "pin": "D3"
+        }
+      },
+      {
+        "id": 94,
+        "a": {
+          "comp": 11,
+          "pin": "Q3"
+        },
+        "b": {
+          "comp": 12,
+          "pin": "8"
+        }
+      },
+      {
+        "id": 95,
+        "a": {
+          "comp": 11,
+          "pin": "Q3"
+        },
+        "b": {
+          "comp": 13,
+          "pin": "D3"
+        }
+      },
+      {
+        "id": 96,
+        "a": {
+          "comp": 13,
+          "pin": "Q3"
+        },
+        "b": {
+          "comp": 14,
+          "pin": "D3"
+        }
+      }
+    ],
+    "next_id": 97
+  },
+  "defs": [
+    {
+      "name": "MUX4B",
+      "description": "4-bit selector: A when S=0, B when S=1",
+      "circuit": {
+        "components": [
+          {
+            "id": 1,
+            "kind": "PinIn",
+            "x": 0,
+            "y": 0,
+            "label": "A0",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 2,
+            "kind": "PinIn",
+            "x": 0,
+            "y": 2,
+            "label": "A1",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 3,
+            "kind": "PinIn",
+            "x": 0,
+            "y": 4,
+            "label": "A2",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 4,
+            "kind": "PinIn",
+            "x": 0,
+            "y": 6,
+            "label": "A3",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 5,
+            "kind": "PinIn",
+            "x": 0,
+            "y": 8,
+            "label": "B0",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 6,
+            "kind": "PinIn",
+            "x": 0,
+            "y": 10,
+            "label": "B1",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 7,
+            "kind": "PinIn",
+            "x": 0,
+            "y": 12,
+            "label": "B2",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 8,
+            "kind": "PinIn",
+            "x": 0,
+            "y": 14,
+            "label": "B3",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 9,
+            "kind": "PinIn",
+            "x": 0,
+            "y": 16,
+            "label": "S",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 10,
+            "kind": "PinOut",
+            "x": 17,
+            "y": 1,
+            "label": "Q0",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 11,
+            "kind": "PinOut",
+            "x": 17,
+            "y": 5,
+            "label": "Q1",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 12,
+            "kind": "PinOut",
+            "x": 17,
+            "y": 9,
+            "label": "Q2",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 13,
+            "kind": "PinOut",
+            "x": 17,
+            "y": 13,
+            "label": "Q3",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 14,
+            "kind": "Mux2",
+            "x": 9,
+            "y": 0,
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 15,
+            "kind": "Mux2",
+            "x": 9,
+            "y": 4,
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 16,
+            "kind": "Mux2",
+            "x": 9,
+            "y": 8,
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 17,
+            "kind": "Mux2",
+            "x": 9,
+            "y": 12,
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          }
+        ],
+        "wires": [
+          {
+            "id": 18,
+            "a": {
+              "comp": 1,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 14,
+              "pin": "A"
+            }
+          },
+          {
+            "id": 19,
+            "a": {
+              "comp": 5,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 14,
+              "pin": "B"
+            }
+          },
+          {
+            "id": 20,
+            "a": {
+              "comp": 9,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 14,
+              "pin": "S"
+            }
+          },
+          {
+            "id": 21,
+            "a": {
+              "comp": 14,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 10,
+              "pin": "A"
+            }
+          },
+          {
+            "id": 22,
+            "a": {
+              "comp": 2,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 15,
+              "pin": "A"
+            }
+          },
+          {
+            "id": 23,
+            "a": {
+              "comp": 6,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 15,
+              "pin": "B"
+            }
+          },
+          {
+            "id": 24,
+            "a": {
+              "comp": 9,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 15,
+              "pin": "S"
+            }
+          },
+          {
+            "id": 25,
+            "a": {
+              "comp": 15,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 11,
+              "pin": "A"
+            }
+          },
+          {
+            "id": 26,
+            "a": {
+              "comp": 3,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 16,
+              "pin": "A"
+            }
+          },
+          {
+            "id": 27,
+            "a": {
+              "comp": 7,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 16,
+              "pin": "B"
+            }
+          },
+          {
+            "id": 28,
+            "a": {
+              "comp": 9,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 16,
+              "pin": "S"
+            }
+          },
+          {
+            "id": 29,
+            "a": {
+              "comp": 16,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 12,
+              "pin": "A"
+            }
+          },
+          {
+            "id": 30,
+            "a": {
+              "comp": 4,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 17,
+              "pin": "A"
+            }
+          },
+          {
+            "id": 31,
+            "a": {
+              "comp": 8,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 17,
+              "pin": "B"
+            }
+          },
+          {
+            "id": 32,
+            "a": {
+              "comp": 9,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 17,
+              "pin": "S"
+            }
+          },
+          {
+            "id": 33,
+            "a": {
+              "comp": 17,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 13,
+              "pin": "A"
+            }
+          }
+        ],
+        "next_id": 34
+      }
+    },
+    {
+      "name": "PC",
+      "description": "Program counter: counts up by one on every clock pulse, jumps to address J when JMP=1, stops when RUN=0",
+      "circuit": {
+        "components": [
+          {
+            "id": 1,
+            "kind": "PinIn",
+            "x": 0,
+            "y": 0,
+            "label": "J0",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 2,
+            "kind": "PinIn",
+            "x": 0,
+            "y": 2,
+            "label": "J1",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 3,
+            "kind": "PinIn",
+            "x": 0,
+            "y": 4,
+            "label": "J2",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 4,
+            "kind": "PinIn",
+            "x": 0,
+            "y": 6,
+            "label": "J3",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 5,
+            "kind": "PinIn",
+            "x": 0,
+            "y": 8,
+            "label": "JMP",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 6,
+            "kind": "PinIn",
+            "x": 0,
+            "y": 10,
+            "label": "RUN",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 7,
+            "kind": "PinIn",
+            "x": 0,
+            "y": 12,
+            "label": "CLK",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 8,
+            "kind": "PinOut",
+            "x": 34,
+            "y": 2,
+            "label": "P0",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 9,
+            "kind": "PinOut",
+            "x": 34,
+            "y": 4,
+            "label": "P1",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 10,
+            "kind": "PinOut",
+            "x": 34,
+            "y": 6,
+            "label": "P2",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 11,
+            "kind": "PinOut",
+            "x": 34,
+            "y": 8,
+            "label": "P3",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 12,
+            "kind": "Power",
+            "x": 8,
+            "y": 20,
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 13,
+            "kind": "Adder4",
+            "x": 12,
+            "y": 11,
+            "label": "+1",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 14,
+            "kind": "Custom",
+            "x": 19,
+            "y": 0,
+            "def": "MUX4B",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 15,
+            "kind": "Reg4",
+            "x": 27,
+            "y": 2,
+            "label": "PC",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          }
+        ],
+        "wires": [
+          {
+            "id": 16,
+            "a": {
+              "comp": 12,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 13,
+              "pin": "CI"
+            }
+          },
+          {
+            "id": 17,
+            "a": {
+              "comp": 5,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 14,
+              "pin": "S"
+            }
+          },
+          {
+            "id": 18,
+            "a": {
+              "comp": 6,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 15,
+              "pin": "LD"
+            }
+          },
+          {
+            "id": 19,
+            "a": {
+              "comp": 7,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 15,
+              "pin": "CLK"
+            }
+          },
+          {
+            "id": 20,
+            "a": {
+              "comp": 13,
+              "pin": "S0"
+            },
+            "b": {
+              "comp": 14,
+              "pin": "A0"
+            }
+          },
+          {
+            "id": 21,
+            "a": {
+              "comp": 1,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 14,
+              "pin": "B0"
+            }
+          },
+          {
+            "id": 22,
+            "a": {
+              "comp": 14,
+              "pin": "Q0"
+            },
+            "b": {
+              "comp": 15,
+              "pin": "D0"
+            }
+          },
+          {
+            "id": 23,
+            "a": {
+              "comp": 15,
+              "pin": "Q0"
+            },
+            "b": {
+              "comp": 8,
+              "pin": "A"
+            }
+          },
+          {
+            "id": 24,
+            "a": {
+              "comp": 15,
+              "pin": "Q0"
+            },
+            "b": {
+              "comp": 13,
+              "pin": "A0"
+            }
+          },
+          {
+            "id": 25,
+            "a": {
+              "comp": 13,
+              "pin": "S1"
+            },
+            "b": {
+              "comp": 14,
+              "pin": "A1"
+            }
+          },
+          {
+            "id": 26,
+            "a": {
+              "comp": 2,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 14,
+              "pin": "B1"
+            }
+          },
+          {
+            "id": 27,
+            "a": {
+              "comp": 14,
+              "pin": "Q1"
+            },
+            "b": {
+              "comp": 15,
+              "pin": "D1"
+            }
+          },
+          {
+            "id": 28,
+            "a": {
+              "comp": 15,
+              "pin": "Q1"
+            },
+            "b": {
+              "comp": 9,
+              "pin": "A"
+            }
+          },
+          {
+            "id": 29,
+            "a": {
+              "comp": 15,
+              "pin": "Q1"
+            },
+            "b": {
+              "comp": 13,
+              "pin": "A1"
+            }
+          },
+          {
+            "id": 30,
+            "a": {
+              "comp": 13,
+              "pin": "S2"
+            },
+            "b": {
+              "comp": 14,
+              "pin": "A2"
+            }
+          },
+          {
+            "id": 31,
+            "a": {
+              "comp": 3,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 14,
+              "pin": "B2"
+            }
+          },
+          {
+            "id": 32,
+            "a": {
+              "comp": 14,
+              "pin": "Q2"
+            },
+            "b": {
+              "comp": 15,
+              "pin": "D2"
+            }
+          },
+          {
+            "id": 33,
+            "a": {
+              "comp": 15,
+              "pin": "Q2"
+            },
+            "b": {
+              "comp": 10,
+              "pin": "A"
+            }
+          },
+          {
+            "id": 34,
+            "a": {
+              "comp": 15,
+              "pin": "Q2"
+            },
+            "b": {
+              "comp": 13,
+              "pin": "A2"
+            }
+          },
+          {
+            "id": 35,
+            "a": {
+              "comp": 13,
+              "pin": "S3"
+            },
+            "b": {
+              "comp": 14,
+              "pin": "A3"
+            }
+          },
+          {
+            "id": 36,
+            "a": {
+              "comp": 4,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 14,
+              "pin": "B3"
+            }
+          },
+          {
+            "id": 37,
+            "a": {
+              "comp": 14,
+              "pin": "Q3"
+            },
+            "b": {
+              "comp": 15,
+              "pin": "D3"
+            }
+          },
+          {
+            "id": 38,
+            "a": {
+              "comp": 15,
+              "pin": "Q3"
+            },
+            "b": {
+              "comp": 11,
+              "pin": "A"
+            }
+          },
+          {
+            "id": 39,
+            "a": {
+              "comp": 15,
+              "pin": "Q3"
+            },
+            "b": {
+              "comp": 13,
+              "pin": "A3"
+            }
+          }
+        ],
+        "next_id": 40
+      }
+    },
+    {
+      "name": "FLAGS",
+      "description": "Flag register: stores C and Z on the clock pulse when EN=1",
+      "circuit": {
+        "components": [
+          {
+            "id": 1,
+            "kind": "PinIn",
+            "x": 0,
+            "y": 0,
+            "label": "CI",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 2,
+            "kind": "PinIn",
+            "x": 0,
+            "y": 3,
+            "label": "ZI",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 3,
+            "kind": "PinIn",
+            "x": 0,
+            "y": 6,
+            "label": "EN",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 4,
+            "kind": "PinIn",
+            "x": 0,
+            "y": 9,
+            "label": "CLK",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 5,
+            "kind": "PinOut",
+            "x": 24,
+            "y": 1,
+            "label": "C",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 6,
+            "kind": "PinOut",
+            "x": 24,
+            "y": 7,
+            "label": "Z",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 7,
+            "kind": "Mux2",
+            "x": 8,
+            "y": 0,
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 8,
+            "kind": "Mux2",
+            "x": 8,
+            "y": 6,
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 9,
+            "kind": "DFlip",
+            "x": 16,
+            "y": 0,
+            "label": "C",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 10,
+            "kind": "DFlip",
+            "x": 16,
+            "y": 6,
+            "label": "Z",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          }
+        ],
+        "wires": [
+          {
+            "id": 11,
+            "a": {
+              "comp": 1,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 7,
+              "pin": "B"
+            }
+          },
+          {
+            "id": 12,
+            "a": {
+              "comp": 2,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 8,
+              "pin": "B"
+            }
+          },
+          {
+            "id": 13,
+            "a": {
+              "comp": 3,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 7,
+              "pin": "S"
+            }
+          },
+          {
+            "id": 14,
+            "a": {
+              "comp": 3,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 8,
+              "pin": "S"
+            }
+          },
+          {
+            "id": 15,
+            "a": {
+              "comp": 7,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 9,
+              "pin": "D"
+            }
+          },
+          {
+            "id": 16,
+            "a": {
+              "comp": 8,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 10,
+              "pin": "D"
+            }
+          },
+          {
+            "id": 17,
+            "a": {
+              "comp": 4,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 9,
+              "pin": "CLK"
+            }
+          },
+          {
+            "id": 18,
+            "a": {
+              "comp": 4,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 10,
+              "pin": "CLK"
+            }
+          },
+          {
+            "id": 19,
+            "a": {
+              "comp": 9,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 7,
+              "pin": "A"
+            }
+          },
+          {
+            "id": 20,
+            "a": {
+              "comp": 10,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 8,
+              "pin": "A"
+            }
+          },
+          {
+            "id": 21,
+            "a": {
+              "comp": 9,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 5,
+              "pin": "A"
+            }
+          },
+          {
+            "id": 22,
+            "a": {
+              "comp": 10,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 6,
+              "pin": "A"
+            }
+          }
+        ],
+        "next_id": 23
+      }
+    },
+    {
+      "name": "CONTROL",
+      "description": "Instruction decoder: generates the control signals from the opcode (OP0-3) and the flags",
+      "circuit": {
+        "components": [
+          {
+            "id": 1,
+            "kind": "PinIn",
+            "x": 0,
+            "y": 0,
+            "label": "OP0",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 2,
+            "kind": "PinIn",
+            "x": 0,
+            "y": 3,
+            "label": "OP1",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 3,
+            "kind": "PinIn",
+            "x": 0,
+            "y": 6,
+            "label": "OP2",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 4,
+            "kind": "PinIn",
+            "x": 0,
+            "y": 9,
+            "label": "OP3",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 5,
+            "kind": "PinIn",
+            "x": 0,
+            "y": 12,
+            "label": "C",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 6,
+            "kind": "PinIn",
+            "x": 0,
+            "y": 15,
+            "label": "Z",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 7,
+            "kind": "PinOut",
+            "x": 46,
+            "y": 1,
+            "label": "ST",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 8,
+            "kind": "PinOut",
+            "x": 46,
+            "y": 5,
+            "label": "WA",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 9,
+            "kind": "PinOut",
+            "x": 46,
+            "y": 9,
+            "label": "ARI",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 10,
+            "kind": "PinOut",
+            "x": 46,
+            "y": 13,
+            "label": "OUT",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 11,
+            "kind": "PinOut",
+            "x": 46,
+            "y": 17,
+            "label": "JUMP",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 12,
+            "kind": "PinOut",
+            "x": 46,
+            "y": 21,
+            "label": "RUN",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 13,
+            "kind": "Not",
+            "x": 6,
+            "y": 8,
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 14,
+            "kind": "Dec3",
+            "x": 12,
+            "y": 0,
+            "label": "0-7",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 15,
+            "kind": "Dec3",
+            "x": 12,
+            "y": 10,
+            "label": "8-F",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 16,
+            "kind": "Or",
+            "x": 12,
+            "y": 22,
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 17,
+            "kind": "And",
+            "x": 20,
+            "y": 21,
+            "label": "write A",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 18,
+            "kind": "And",
+            "x": 20,
+            "y": 25,
+            "label": "arithmetic",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 19,
+            "kind": "Not",
+            "x": 12,
+            "y": 28,
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 20,
+            "kind": "Not",
+            "x": 12,
+            "y": 31,
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 21,
+            "kind": "And",
+            "x": 22,
+            "y": 9,
+            "label": "JC&C",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 22,
+            "kind": "And",
+            "x": 22,
+            "y": 13,
+            "label": "JZ&Z",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 23,
+            "kind": "And",
+            "x": 22,
+            "y": 17,
+            "label": "JNZ&!Z",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 24,
+            "kind": "And",
+            "x": 28,
+            "y": 25,
+            "label": "JNC&!C",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 25,
+            "kind": "Or3",
+            "x": 30,
+            "y": 8,
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 26,
+            "kind": "Or3",
+            "x": 36,
+            "y": 14,
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          },
+          {
+            "id": 27,
+            "kind": "Not",
+            "x": 36,
+            "y": 20,
+            "label": "!HLT",
+            "on": false,
+            "period": 10,
+            "value": 0,
+            "rot": 0,
+            "param": 0.0
+          }
+        ],
+        "wires": [
+          {
+            "id": 28,
+            "a": {
+              "comp": 4,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 13,
+              "pin": "A"
+            }
+          },
+          {
+            "id": 29,
+            "a": {
+              "comp": 13,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 14,
+              "pin": "EN"
+            }
+          },
+          {
+            "id": 30,
+            "a": {
+              "comp": 4,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 15,
+              "pin": "EN"
+            }
+          },
+          {
+            "id": 31,
+            "a": {
+              "comp": 1,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 14,
+              "pin": "A0"
+            }
+          },
+          {
+            "id": 32,
+            "a": {
+              "comp": 1,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 15,
+              "pin": "A0"
+            }
+          },
+          {
+            "id": 33,
+            "a": {
+              "comp": 2,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 14,
+              "pin": "A1"
+            }
+          },
+          {
+            "id": 34,
+            "a": {
+              "comp": 2,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 15,
+              "pin": "A1"
+            }
+          },
+          {
+            "id": 35,
+            "a": {
+              "comp": 3,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 14,
+              "pin": "A2"
+            }
+          },
+          {
+            "id": 36,
+            "a": {
+              "comp": 3,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 15,
+              "pin": "A2"
+            }
+          },
+          {
+            "id": 37,
+            "a": {
+              "comp": 14,
+              "pin": "Y1"
+            },
+            "b": {
+              "comp": 7,
+              "pin": "A"
+            }
+          },
+          {
+            "id": 38,
+            "a": {
+              "comp": 2,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 16,
+              "pin": "A"
+            }
+          },
+          {
+            "id": 39,
+            "a": {
+              "comp": 3,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 16,
+              "pin": "B"
+            }
+          },
+          {
+            "id": 40,
+            "a": {
+              "comp": 13,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 17,
+              "pin": "A"
+            }
+          },
+          {
+            "id": 41,
+            "a": {
+              "comp": 16,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 17,
+              "pin": "B"
+            }
+          },
+          {
+            "id": 42,
+            "a": {
+              "comp": 17,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 8,
+              "pin": "A"
+            }
+          },
+          {
+            "id": 43,
+            "a": {
+              "comp": 13,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 18,
+              "pin": "A"
+            }
+          },
+          {
+            "id": 44,
+            "a": {
+              "comp": 3,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 18,
+              "pin": "B"
+            }
+          },
+          {
+            "id": 45,
+            "a": {
+              "comp": 18,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 9,
+              "pin": "A"
+            }
+          },
+          {
+            "id": 46,
+            "a": {
+              "comp": 15,
+              "pin": "Y0"
+            },
+            "b": {
+              "comp": 10,
+              "pin": "A"
+            }
+          },
+          {
+            "id": 47,
+            "a": {
+              "comp": 5,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 19,
+              "pin": "A"
+            }
+          },
+          {
+            "id": 48,
+            "a": {
+              "comp": 6,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 20,
+              "pin": "A"
+            }
+          },
+          {
+            "id": 49,
+            "a": {
+              "comp": 15,
+              "pin": "Y2"
+            },
+            "b": {
+              "comp": 21,
+              "pin": "A"
+            }
+          },
+          {
+            "id": 50,
+            "a": {
+              "comp": 5,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 21,
+              "pin": "B"
+            }
+          },
+          {
+            "id": 51,
+            "a": {
+              "comp": 15,
+              "pin": "Y3"
+            },
+            "b": {
+              "comp": 22,
+              "pin": "A"
+            }
+          },
+          {
+            "id": 52,
+            "a": {
+              "comp": 6,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 22,
+              "pin": "B"
+            }
+          },
+          {
+            "id": 53,
+            "a": {
+              "comp": 15,
+              "pin": "Y5"
+            },
+            "b": {
+              "comp": 23,
+              "pin": "A"
+            }
+          },
+          {
+            "id": 54,
+            "a": {
+              "comp": 20,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 23,
+              "pin": "B"
+            }
+          },
+          {
+            "id": 55,
+            "a": {
+              "comp": 15,
+              "pin": "Y6"
+            },
+            "b": {
+              "comp": 24,
+              "pin": "A"
+            }
+          },
+          {
+            "id": 56,
+            "a": {
+              "comp": 19,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 24,
+              "pin": "B"
+            }
+          },
+          {
+            "id": 57,
+            "a": {
+              "comp": 15,
+              "pin": "Y1"
+            },
+            "b": {
+              "comp": 25,
+              "pin": "A"
+            }
+          },
+          {
+            "id": 58,
+            "a": {
+              "comp": 21,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 25,
+              "pin": "B"
+            }
+          },
+          {
+            "id": 59,
+            "a": {
+              "comp": 22,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 25,
+              "pin": "C"
+            }
+          },
+          {
+            "id": 60,
+            "a": {
+              "comp": 25,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 26,
+              "pin": "A"
+            }
+          },
+          {
+            "id": 61,
+            "a": {
+              "comp": 23,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 26,
+              "pin": "B"
+            }
+          },
+          {
+            "id": 62,
+            "a": {
+              "comp": 24,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 26,
+              "pin": "C"
+            }
+          },
+          {
+            "id": 63,
+            "a": {
+              "comp": 26,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 11,
+              "pin": "A"
+            }
+          },
+          {
+            "id": 64,
+            "a": {
+              "comp": 15,
+              "pin": "Y4"
+            },
+            "b": {
+              "comp": 27,
+              "pin": "A"
+            }
+          },
+          {
+            "id": 65,
+            "a": {
+              "comp": 27,
+              "pin": "Q"
+            },
+            "b": {
+              "comp": 12,
+              "pin": "A"
+            }
+          }
+        ],
+        "next_id": 66
+      }
+    }
+  ]
+}

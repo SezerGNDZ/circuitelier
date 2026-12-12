@@ -1,0 +1,40 @@
+name: Release
+
+# Push a tag like v0.2.0 to build the Windows zip and attach it to a GitHub release.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build
+        run: cargo build --release
+      - name: Package
+        shell: pwsh
+        run: |
+          $dir = "circuitelier"
+          New-Item -ItemType Directory $dir | Out-Null
+          Copy-Item target/release/circuitelier.exe $dir/
+          Copy-Item -Recurse examples $dir/examples
+          Copy-Item README.md, README.tr.md, LICENSE $dir/
+          Compress-Archive -Path $dir/* -DestinationPath circuitelier-windows-x64.zip
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: circuitelier-windows-x64
+          path: circuitelier-windows-x64.zip
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: circuitelier-windows-x64.zip
+          generate_release_notes: true
