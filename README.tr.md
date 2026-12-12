@@ -10,7 +10,20 @@ elektrik akımını, mantık kapılarını ve gerçek derlenmiş kodu çalışt�
 motorlar ve sesi gerçekten duyulan buzzer'larla birlikte simüle eder. Yerleşik MCP sunucusu sayesinde Claude gibi bir yapay
 zekâ aynı devreyi senin ekranında canlı olarak kurar; sen de izlersin, sonra gerçeğini kurarsın.
 
-![Circuitelier](docs/images/screenshot.png)
+![Claude, Circuitelier'de MCP üzerinden devre tasarlıyor](docs/images/ai-build.gif)
+
+<sub>Claude MCP üzerinden bir ruh hali lambası kuruyor: parçaları ekliyor, yerleştiriyor, Arduino kodunu yazıp yüklüyor; sonra sen düğmeyi çeviriyorsun.</sub>
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/traffic-light.gif" alt="Traffic light built from logic gates"><br><sub>Sayaç ve mantık kapılarıyla gerçek LED'leri yakan bir trafik lambası</sub></td>
+<td width="50%"><img src="docs/images/da4-processor.gif" alt="DA-4 processor computing Fibonacci"><br><sub>Kapılardan kurulmuş 4 bitlik DA-4 işlemcisi Fibonacci hesaplıyor</sub></td>
+</tr>
+<tr>
+<td><img src="docs/images/sensors-and-motion.gif" alt="Arduino with servo, motor and sensors"><br><sub>Düğmeyi çevir: Arduino servoyu döndürür, ekranı günceller</sub></td>
+<td><img src="docs/images/displays.gif" alt="LCD and OLED displays"><br><sub>Gerçek LCD ve OLED kütüphaneleri canlı voltaj grafiği çiziyor</sub></td>
+</tr>
+</table>
 
 ## İçindekiler
 
@@ -57,7 +70,11 @@ yerleştirir, kablo çeker, Arduino kodu yazıp yükler ve devreyi test eder; he
 
 ### En kolayı: Yapay zekâ bağla penceresi
 
-Araç çubuğunda **Yapay zekâ bağla** (fiş simgesi) düğmesine tıkla. Pencerede şunlar var:
+Araç çubuğunda **Yapay zekâ bağla** (fiş simgesi) düğmesine tıkla.
+
+![Yapay zekâ bağla penceresi](docs/images/connect.png)
+
+Pencerede şunlar var:
 
 - **Claude Code'u bağla:** tek tık. [Claude Code](https://claude.com/claude-code) kuruluysa `claude mcp add` komutunu senin
   yerine çalıştırır (tüm projelerin için).
@@ -329,7 +346,7 @@ ROM'u seç, sağ paneldeki **Assembly** kutusuna kodunu yaz ve **Derle → ROM**
 Etiketler (`dongu:`), `;` yorumları, `0x0C` / `0b1100` sayıları ve `.db` ham baytları desteklenir.
 Program en fazla 16 bayt, veri 16 × 4 bit. Örnek: Fibonacci (1 2 3 5 8 13, taşınca durur).
 
-![DA-4 işlemci](docs/images/da4-processor.png)
+![DA-4 işlemci](docs/images/da4-processor.gif)
 
 ## Arduino Uno
 
@@ -436,7 +453,7 @@ Arduino'ya bağlanabilen gerçek parçalar:
 - Buzzer her iki saniyede ayara göre bir nota çalar.
 - Motor bir transistör ile sürülür ve koruma diyotu vardır.
 
-![Sensörler ve hareket](docs/images/sensors-and-motion.png)
+![Sensörler ve hareket](docs/images/sensors-and-motion.gif)
 
 ## Ekranlar (LCD ve OLED)
 
@@ -479,7 +496,7 @@ gerçek kütüphaneleriyle yazılan kod aynen çalışır. Aynı kod gerçek kar
 - LCD'de sayı ve dolan bir çubuk.
 - OLED'de büyük sayı ve kayan bir grafik.
 
-![Ekranlar](docs/images/displays.png)
+![Ekranlar](docs/images/displays.gif)
 
 ### LCD neden saçmalar?
 
@@ -560,7 +577,7 @@ Buzzer'lar bilgisayarın hoparlöründen **gerçekten duyulur**.
   - D13'teki LED vuruşta yanar.
 - **Piyano:**
   - 1–0 tuşları Do'dan bir üst oktavın Mi'sine kadar çalar. `*` bir oktav aşağı, `#` bir oktav yukarı alır.
-  - Aynı anda üç tuşa basınca akor çıkar; LCD "Akor: La minör" gibi adını yazar.
+  - Aynı anda üç tuşa basınca akor çıkar; LCD adını yazar (ör. "Chord: A minor").
 - **Şarkılar:**
   - A: Kanon (Pachelbel; ikinci ses iki ölçü sonra girer)
   - B: Neşeye Övgü
@@ -568,7 +585,7 @@ Buzzer'lar bilgisayarın hoparlöründen **gerçekten duyulur**.
   - D: Plevne Marşı
   - Aynı harfe tekrar basınca şarkı durur. LCD'de şarkının adı, ilerlemesi ve her sesin çaldığı nota görünür.
 - **Tuş takımı hayaleti:** Diyotsuz matris klavyede bir dikdörtgenin üç köşesine (örneğin 1, 4, 6) basınca dördüncü köşe (3) de basılmış okunur. Emülatör bunu gerçekteki gibi taklit eder; La Do Mi için 6, 8, 0 gibi aynı satır/sütun dikdörtgenini oluşturmayan tuşlar kullan.
-- **LCD:** Türkçe harfler (ö, ü, ş, Ö, ı) ve ♪ işareti `createChar` ile çizilen özel karakterlerdir.
+- **LCD:** ♪ işareti `createChar` ile çizilen özel bir karakterdir.
 
 ![Müzik Kutusu](docs/images/music-box.png)
 

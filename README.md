@@ -1,4 +1,4 @@
-**English** · [Türkçe](README.tr.md)
+**English** · [Turkish](README.tr.md)
 
 # Circuitelier
 
@@ -6,7 +6,20 @@ A circuit workshop on your desktop: build, simulate and test circuits, from a si
 
 Circuitelier is a visual circuit sandbox for Windows, written in Rust with egui. You can start from the very basics (a power source and a transistor) and work your way up through gates, adders and memory to a small computer. It simulates real electric current, logic gates and an Arduino Uno that runs real compiled sketches, with breadboards, displays, keypads, motors and buzzers you can actually hear. A built-in MCP server lets an AI assistant such as Claude build the circuit on your screen while you watch; then you can build it for real.
 
-![Circuitelier](docs/images/screenshot.png)
+![Claude designing a circuit in Circuitelier over MCP](docs/images/ai-build.gif)
+
+<sub>Claude builds a mood lamp through MCP: it adds the parts, lays them out, writes and uploads the Arduino code; then you turn the knob.</sub>
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/traffic-light.gif" alt="Traffic light built from logic gates"><br><sub>A traffic light made of a counter and logic gates switching real LEDs</sub></td>
+<td width="50%"><img src="docs/images/da4-processor.gif" alt="DA-4 processor computing Fibonacci"><br><sub>DA-4, a 4-bit CPU built from gates, running a Fibonacci program</sub></td>
+</tr>
+<tr>
+<td><img src="docs/images/sensors-and-motion.gif" alt="Arduino with servo, motor and sensors"><br><sub>Turn the knob: the emulated Arduino moves the servo and updates the display</sub></td>
+<td><img src="docs/images/displays.gif" alt="LCD and OLED displays"><br><sub>Real LCD and OLED libraries drawing a live voltage graph</sub></td>
+</tr>
+</table>
 
 ## Contents
 
@@ -51,7 +64,11 @@ Circuitelier has a built-in [MCP](https://modelcontextprotocol.io) server. An AI
 
 ### The easy way: the Connect AI window
 
-Click **Connect AI** (the plug icon) in the toolbar. The window has:
+Click **Connect AI** (the plug icon) in the toolbar.
+
+![The Connect AI window](docs/images/connect.png)
+
+The window has:
 
 - **Connect Claude Code**: one click. If [Claude Code](https://claude.com/claude-code) is installed, it runs `claude mcp add` for you (for all your projects).
 - **Add to Claude Desktop**: writes Circuitelier into Claude Desktop's settings file and keeps a `.bak` backup of the old one. Then **fully quit Claude Desktop** (right-click its tray icon → Quit) and start it again.
@@ -123,13 +140,13 @@ Everything is kept in `Documents\Circuitelier\`:
 | `Trash\` | deleted projects and blocks (move them back from here to restore) |
 | `settings.json` | theme, language and other preferences |
 
-If you used the old Turkish version (Devre Atölyesi), its library in `Documents\Devre Atölyesi` is copied over automatically on first start. The old folder is left untouched.
+If you used an earlier version, its project library is copied over automatically on first start. The old folder is left untouched.
 
 To keep the library somewhere else, set the environment variable `CIRCUITELIER_LIBRARY` to a folder.
 
 ## Languages
 
-The interface is available in English, Türkçe, Deutsch, Español, Français and Português. Circuitelier starts in your system language (English if it is not one of these). To switch, click the **globe** button in the toolbar; the choice is remembered.
+The interface is available in English, Turkish, German, Spanish, French and Portuguese. Circuitelier starts in your system language (English if it is not one of these). To switch, click the **globe** button in the toolbar; the choice is remembered.
 
 ### Help translate
 
@@ -220,7 +237,7 @@ The examples are in `examples/` and appear at the bottom of the project gallery.
 - **Dark / light theme:** the sun/moon button at the top right. The choice is remembered.
 - **Left panel:**
   - A search box at the top (Ctrl+F). It matches both the English names and the names in your interface language, and ignores
-    Turkish special letters (typing "isik" finds "Işık sensörü"). Enter picks the first result.
+    case and accents. Enter picks the first result.
   - The 8 most recently used parts are shown as icons.
   - Hovering over a part opens a preview card: a large icon, its pins and a description.
   - Click a part and then click on the canvas, or simply **drag it onto the canvas**. Blocks can be dragged too.
@@ -327,7 +344,7 @@ instruction being executed is shown above the ROM (for example `► ADD 1`).
 Labels (`loop:`), `;` comments, `0x0C` / `0b1100` numbers and `.db` raw bytes are supported. A program is at most 16 bytes,
 data is 16 × 4 bits. Example: Fibonacci (1 2 3 5 8 13, stops when it overflows).
 
-![DA-4 Processor](docs/images/da4-processor.png)
+![DA-4 Processor](docs/images/da4-processor.gif)
 
 ## Arduino Uno
 
@@ -436,7 +453,7 @@ Example: `examples/sensors-and-motion.json`.
 - The buzzer plays a note matching the setting every two seconds.
 - The motor is driven through a transistor and has a protection diode.
 
-![Sensors and Motion](docs/images/sensors-and-motion.png)
+![Sensors and Motion](docs/images/sensors-and-motion.gif)
 
 ## Displays (LCD and OLED)
 
@@ -479,7 +496,7 @@ Example: `examples/displays.json`. The potentiometer's voltage appears on both d
 - On the LCD as a number and a filling bar.
 - On the OLED as a big number and a scrolling graph.
 
-![Displays](docs/images/displays.png)
+![Displays](docs/images/displays.gif)
 
 ### Why does my LCD show garbage?
 
@@ -565,18 +582,17 @@ same time.
   - The LED on D13 lights up on the beat.
 - **Piano:**
   - Keys 1–0 play from C up to the E of the next octave. `*` moves one octave down, `#` one octave up.
-  - Pressing three keys at once plays a chord, and the LCD shows its name (the sketch's text is in Turkish, e.g.
-    "Akor: La minör" for A minor).
+  - Pressing three keys at once plays a chord, and the LCD shows its name (e.g. "Chord: A minor").
 - **Songs:**
-  - A: Canon (Pachelbel; the second voice comes in two bars later)
+  - A: Canon in D (Pachelbel; the second voice comes in two bars later)
   - B: Ode to Joy
   - C: Minuet in G
-  - D: Plevne March (a Turkish march)
+  - D: Plevne March
   - Pressing the same letter again stops the song. The LCD shows the song's name, its progress and the note each voice is playing.
 - **Keypad ghosting:** on a matrix keypad without diodes, pressing three corners of a rectangle (for example 1, 4, 6) makes the
   fourth corner (3) read as pressed too. The emulator reproduces this like the real thing; for A minor (A C E) use keys such as
   6, 8, 0 that do not form a row/column rectangle.
-- **LCD:** the Turkish letters (ö, ü, ş, Ö, ı) and the ♪ sign are custom characters drawn with `createChar`.
+- **LCD:** the ♪ sign is a custom character drawn with `createChar`.
 
 ![Music Box](docs/images/music-box.png)
 
