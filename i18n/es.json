@@ -669,5 +669,7 @@
   "✔ saved": "✔ guardado",
   "⟳ Check again": "⟳ Verificar de nuevo",
   "🔍  Search parts   Ctrl+F": "🔍  Buscar piezas   Ctrl+F",
-  "🔍 Search": "🔍 Buscar"
+  "🔍 Search": "🔍 Buscar",
+  "{label}: V0 is too high ({v0:.1} V): the contrast is too low and no text shows.": "{label}: V0 es demasiado alto ({v0:.1} V): el contraste es muy bajo y no se ve texto.",
+  "Turn the contrast pot towards GND: V0 should be about 0.5-1 V.": "Gira el potenciómetro de contraste hacia GND: V0 debe ser de unos 0,5-1 V."
 }

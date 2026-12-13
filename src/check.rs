@@ -325,6 +325,13 @@ pub fn check(core: &mut Core) -> Vec<Issue> {
                 need(pi, &["VSS", "VDD", "RS", "E", "D4", "D5", "D6", "D7"], Sev::Error, "", &mut out);
                 if !connected(pi, "V0") {
                     out.push(Issue { sev: Sev::Warning, comp, msg: tf!("{label}: V0 (contrast) is floating: the backlight is on but no text shows.", label = label(comp)), fix: t("Connect a 10 kΩ pot's ends to 5V/GND and its middle pin to V0 (or V0 to GND through ~1 kΩ).").into() });
+                } else if let Some(c) = comp.and_then(|i| circuit.comp(i)) {
+                    // V0 is wired: is the contrast actually readable? (VDD - V0 should be ~4-4.5 V)
+                    let vdd = p.r.tv[1] - p.r.tv[0];
+                    let v = crate::screen::lcd_vlcd(c, &p.r);
+                    if vdd > 4.0 && v < 2.9 {
+                        out.push(Issue { sev: Sev::Warning, comp, msg: tf!("{label}: V0 is too high ({v0:.1} V): the contrast is too low and no text shows.", label = label(comp), v0 = p.r.tv[2] - p.r.tv[0]), fix: t("Turn the contrast pot towards GND: V0 should be about 0.5-1 V.").into() });
+                    }
                 }
                 if !connected(pi, "RW") {
                     out.push(Issue { sev: Sev::Error, comp, msg: tf!("{label}: RW is floating: the chip stays in read mode and nothing gets written.", label = label(comp)), fix: t("Connect RW to GND.").into() });

@@ -669,5 +669,7 @@
   "✔ saved": "✔ gespeichert",
   "⟳ Check again": "⟳ Erneut prüfen",
   "🔍  Search parts   Ctrl+F": "🔍  Bauteile suchen   Strg+F",
-  "🔍 Search": "🔍 Suchen"
+  "🔍 Search": "🔍 Suchen",
+  "{label}: V0 is too high ({v0:.1} V): the contrast is too low and no text shows.": "{label}: V0 ist zu hoch ({v0:.1} V): der Kontrast ist zu gering, es ist kein Text zu sehen.",
+  "Turn the contrast pot towards GND: V0 should be about 0.5-1 V.": "Drehe das Kontrast-Poti Richtung GND: V0 sollte etwa 0,5-1 V betragen."
 }

@@ -294,7 +294,7 @@ pub fn plan(kind: &str, ard: u32, given: &Value, label: Option<&str>, opts: &Val
         }
         "lcd_16x2" => {
             comps.push(json!({"ref": "lcd", "type": "lcd_16x2", "label": lab("LCD")}));
-            comps.push(json!({"ref": "kp", "type": "potentiometer", "label": tf!("{name} contrast", name = lab("LCD")), "value": 85}));
+            comps.push(json!({"ref": "kp", "type": "potentiometer", "label": tf!("{name} contrast", name = lab("LCD")), "value": 10}));  // wiper near GND: V0 ≈ 0.5-1 V, VDD-V0 ≈ 4 V (good contrast)
             comps.push(json!({"ref": "rbl", "type": "resistor", "param": 220, "label": tf!("{name} backlight 220", name = lab("LCD"))}));
             for (i, t) in ["RS", "E", "D4", "D5", "D6", "D7"].iter().enumerate() {
                 w(&mut wires, format!("lcd.{t}"), pn(i));
