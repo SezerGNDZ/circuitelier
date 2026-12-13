@@ -1,6 +1,6 @@
 [package]
 name = "circuitelier"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
 description = "Circuit sandbox with logic gates, real current, an emulated Arduino Uno and an MCP server so an AI can design circuits with you"
 license = "GPL-3.0-or-later"
