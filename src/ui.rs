@@ -20,6 +20,7 @@ mod palette;
 mod code;
 mod canvas_tools;
 mod connect;
+mod retro_ui;
 use theme::{bg, cur_col, ewire_idle, grid, sel, sym_col};
 
 const WIRE_ON: Color32 = Color32::from_rgb(255, 72, 48);
@@ -110,6 +111,8 @@ pub struct App {
     canvas_rect: Rect,
     /// Theme to apply on the first frame (None = already applied)
     theme_light: Option<bool>,
+    /// Full-screen play on a TV.
+    play: retro_ui::PlayState,
 }
 
 /// The keypad key under a point (grid coordinates relative to the component).
@@ -187,6 +190,7 @@ impl App {
             clip_text: None,
             canvas_rect: Rect::NOTHING,
             theme_light: Some(light),
+            play: Default::default(),
             gal: gallery::GalState::with_version(core_version),
             new_def: None,
             status: t("Welcome! Pick a part on the left, then click on the canvas to place it. Drag from pin to pin to draw a wire.").into(),
@@ -1501,6 +1505,13 @@ fn draw_component(
         Kind::Custom => {
             painter.text(r.center(), Align2::CENTER_CENTER, &c.def, font(0.5), txt);
         }
+        Kind::Tv => retro_ui::draw_tv(painter, core, c.id, r, z, ghost),
+        // zoomed in on the Z80: the microscope
+        Kind::Z80 if !ghost && z >= retro_ui::INSIDE_ZOOM => retro_ui::draw_z80_inside(painter, core, c, r, z, a),
+        // zoomed in on a 74HC chip: the gates inside it, live
+        k if !ghost && z >= retro_ui::INSIDE_ZOOM && crate::retro::internals::internal(k).is_some() => {
+            retro_ui::draw_internals(painter, core, c, &lay, r, z, a)
+        }
         k => {
             let sym = k.info().sym;
             let first_out = lay.pins.iter().find(|p| p.output).map(|p| val(&p.name)).unwrap_or(false);
@@ -1534,6 +1545,9 @@ fn draw_component(
                     }
                     None => {
                         painter.text(tp, Align2::CENTER_CENTER, sym, font(0.36), alpha(Color32::from_rgb(170, 176, 196), a));
+                        if z >= 20.0 && (crate::retro::internals::internal(k).is_some() || k == Kind::Z80) {
+                            painter.text(tp + Vec2::new(0.0, z * 0.5), Align2::CENTER_CENTER, t("🔍 zoom in to look inside"), font(0.24), alpha(Color32::from_rgb(130, 136, 156), a));
+                        }
                     }
                 }
             }
@@ -1544,10 +1558,14 @@ fn draw_component(
     if (c.kind.shows_pin_names() || c.kind == Kind::Custom) && z > 13.0 {
         for p in &lay.pins {
             let pp = view.s(Pos2::new(c.x as f32 + p.dx, c.y as f32 + p.dy));
-            let (off, al) = if p.output {
-                (Vec2::new(-z * 0.25, 0.0), Align2::RIGHT_CENTER)
+            // names sit inside the body, next to their pin
+            let right = if crate::retro::chips::dip(c.kind).is_some() || c.kind == Kind::Gamepad { p.dx > lay.w / 2.0 } else { p.output };
+            let inside = z >= retro_ui::INSIDE_ZOOM && crate::retro::internals::internal(c.kind).is_some();
+            let lift = if inside { -z * 0.2 } else { 0.0 };
+            let (off, al) = if right {
+                (Vec2::new(-z * 0.25, lift), Align2::RIGHT_CENTER)
             } else {
-                (Vec2::new(z * 0.25, 0.0), Align2::LEFT_CENTER)
+                (Vec2::new(z * 0.25, lift), Align2::LEFT_CENTER)
             };
             painter.text(pp + off, al, &p.name, font(0.3), alpha(Color32::from_rgb(175, 180, 205), a));
         }
@@ -1630,7 +1648,6 @@ impl eframe::App for App {
             }
         }
 
-        self.keyboard(ctx, &mut core);
         // sounding buzzers go to the speaker (only while the simulation runs in real time)
         let pcm = std::mem::take(&mut core.sim.audio);
         if core.running && !pcm.is_empty() {
@@ -1649,6 +1666,14 @@ impl eframe::App for App {
             Vec::new()
         };
         self.audio.set_tones(tones);
+        if self.play.tv.is_some() {
+            self.play_ui(ctx, &mut core);
+            return;
+        }
+        self.keyboard(ctx, &mut core);
+        if ctx.input(|i| i.key_pressed(Key::F11)) {
+            self.start_play(ctx, &mut core, None);
+        }
         self.top_bar(ctx, &mut core);
         self.status_bar(ctx, &core);
         self.palette(ctx, &mut core);
@@ -2089,6 +2114,7 @@ impl App {
                 }
                 ui.small(t("Tip: hover over it on the canvas and turn the mouse wheel."));
             }
+            self.retro_inspector(ui, ctx, core, id, c.kind);
             if matches!(c.kind, Kind::LcdPar | Kind::LcdI2c | Kind::Oled) {
                 ui.horizontal(|ui| {
                     ui.label(t("Color:"));
@@ -2649,7 +2675,7 @@ impl App {
                 } else if scroll != 0.0 {
                     if let Some(h) = hover {
                         let old = self.zoom;
-                        self.zoom = (self.zoom * (scroll * 0.0025).exp()).clamp(6.0, 90.0);
+                        self.zoom = (self.zoom * (scroll * 0.0025).exp()).clamp(6.0, 140.0);
                         let g = (h - (rect.min + self.offset)) / old;
                         self.offset = h - rect.min - g * self.zoom;
                     }

@@ -272,6 +272,11 @@ fn tools_list() -> Vec<Value> {
             json!({"component": {"description": "Arduino component id or label"}, "code": {"type": "string"}, "language": {"type": "string", "enum": ["cpp", "asm"]}}), &["component", "code"]),
         tool("serial", "Arduino serial monitor: returns everything the board printed with Serial (and its uptime). Optionally send text to the board first (Serial.read), clear the log, or press the board's RESET button.",
             json!({"component": {"description": "Arduino component id or label"}, "send": {"type": "string"}, "reset": {"type": "boolean"}}), &["component"]),
+        tool("load_rom", "Load a ROM image file (.sg / .bin / .rom, at most 64 KB) into an EPROM 27C512 part, like burning a chip. The file is stored in the project.",
+            json!({"component": {"description": "EPROM component id or label"}, "path": {"type": "string"}}), &["component", "path"]),
+        tool("console", "State of the Z80 computer built from the circuit (a circuit with a z80 part): the memory / I/O map the wiring produces (which chip answers which address), wiring problems, CPU registers, clock speeds, frames drawn by the video chip. Optionally hold gamepad buttons (e.g. \"RIGHT,A\"; \"\" releases), run some video frames first, and save the TV picture as a PNG file.",
+            json!({"buttons": {"type": "string"}, "run_frames": {"type": "integer", "description": "advance this many video frames (1/60 s each) first"},
+                   "snapshot": {"type": "string", "description": "path of a PNG file to write the TV picture to"}}), &[]),
         tool("select", "Select (highlight) components on the user's screen, e.g. to point something out. The inspector panel of a single selected part opens (for an Arduino: its code editor and serial monitor). Empty list clears the selection.",
             json!({"components": {"type": "array", "description": "component ids or labels"}}), &["components"]),
         tool("list_projects", "The user's saved projects (My projects, in the folder given as 'folder', newest first) and the built-in examples, plus which project is open. Projects save themselves automatically about a second after every change.", json!({}), &[]),
@@ -862,6 +867,25 @@ fn call_tool(core: &Arc<Mutex<Core>>, name: &str, a: &Value) -> Result<String, S
     r
 }
 
+/// Runs a JSON list of [tool name, arguments] pairs on a fresh, unsaved project.
+pub fn run_script(path: &str) {
+    let text = std::fs::read_to_string(path).unwrap_or_default();
+    let calls: Vec<(String, Value)> = serde_json::from_str(&text).unwrap_or_else(|e| {
+        eprintln!("bad script: {e}");
+        Vec::new()
+    });
+    let mut c = Core::new();
+    for (name, a) in calls {
+        let t0 = std::time::Instant::now();
+        let r = run_tool(&mut c, &name, &a);
+        println!("== {name} ({:.2} s)", t0.elapsed().as_secs_f64());
+        match r {
+            Ok(s) => println!("{}", if s.len() > 6000 { format!("{}...", &s[..6000]) } else { s }),
+            Err(e) => println!("ERROR: {e}"),
+        }
+    }
+}
+
 fn run_tool(c: &mut Core, name: &str, a: &Value) -> Result<String, String> {
     c.ensure_compiled();
     match name {
@@ -892,6 +916,61 @@ fn run_tool(c: &mut Core, name: &str, a: &Value) -> Result<String, String> {
             Ok(pretty(json!({"primitives": prims, "custom": customs})))
         }
         "get_circuit" => Ok(pretty(circuit_json(c))),
+        "load_rom" => {
+            let id = resolve(c, a.get("component").ok_or("Missing 'component'")?)?;
+            if c.circuit().comp(id).map(|x| x.kind) != Some(Kind::Eprom) {
+                return Err(format!("Component {id} is not an eprom_27c512"));
+            }
+            let path = s(a, "path").ok_or("Missing 'path'")?;
+            let bytes = std::fs::read(path).map_err(|e| format!("Can't read {path}: {e}"))?;
+            if bytes.is_empty() || bytes.len() > 0x10000 {
+                return Err(format!("The file is {} bytes; an EPROM 27C512 holds 1 to 65536", bytes.len()));
+            }
+            c.snapshot();
+            c.set_data(id, &format!("b64:{}", crate::retro::b64_encode(&bytes)));
+            c.ensure_compiled();
+            Ok(format!("Burned {} bytes into EPROM {id}.", bytes.len()))
+        }
+        "console" => {
+            if let Some(bt) = s(a, "buttons") {
+                crate::retro::gamepad::set_ai(crate::retro::gamepad::parse(bt)?);
+            }
+            if let Some(n) = i(a, "run_frames") {
+                let n = n.clamp(0, 36_000) as u64;
+                let tps = c.tps;
+                c.tps = 60.0;
+                c.step(n);
+                c.tps = tps;
+            }
+            let con = c.sim.console.as_ref().ok_or("The circuit has no Z80 (z80 part)")?;
+            let cpu = &con.cpu;
+            let mut v = json!({
+                "memory_map": con.map,
+                "problems": con.notes.iter().map(|n| json!({"severity": if n.error {"error"} else {"warning"}, "component": n.comp, "message": n.msg, "fix": n.fix})).collect::<Vec<_>>(),
+                "working_chips": con.alive,
+                "cpu_mhz": con.cpu_hz / 1e6, "video_mhz": con.vdp_hz / 1e6, "sound_mhz": con.psg_hz / 1e6,
+                "cpu": {"pc": format!("{:04X}", cpu.pc), "sp": format!("{:04X}", cpu.sp), "af": format!("{:04X}", cpu.af()), "bc": format!("{:04X}", cpu.bc()),
+                        "de": format!("{:04X}", cpu.de()), "hl": format!("{:04X}", cpu.hl()), "ix": format!("{:04X}", cpu.ix), "iy": format!("{:04X}", cpu.iy),
+                        "interrupts_enabled": cpu.iff1, "im": cpu.im, "halted": cpu.halted, "t_states": cpu.cycles},
+                "tvs": con.tvs, "speaker": con.speaker,
+                "gamepad": {"xbox_connected": crate::retro::gamepad::connected(), "held": crate::retro::gamepad::NAMES.iter().enumerate().filter(|(k, _)| crate::retro::gamepad::buttons() >> k & 1 == 1).map(|x| *x.1).collect::<Vec<_>>()},
+            });
+            if let Some(vd) = con.vdp() {
+                let mut hist = [0usize; 16];
+                for &p in &vd.frame {
+                    hist[(p & 15) as usize] += 1;
+                }
+                v["video"] = json!({"frames": vd.frames, "registers": vd.regs.iter().map(|r| format!("{r:02X}")).collect::<Vec<_>>(), "status": format!("{:02X}", vd.status), "display_on": vd.regs[1] & 0x40 != 0,
+                    "vram_bytes_used": vd.vram.iter().filter(|b| **b != 0).count(), "vram_wired": vd.vram_ok,
+                    "colors_on_screen": hist});
+                if let Some(path) = s(a, "snapshot") {
+                    let png = crate::retro::png(crate::retro::vdp::W, crate::retro::vdp::H, &vd.rgba(), 2);
+                    std::fs::write(path, png).map_err(|e| format!("Can't write {path}: {e}"))?;
+                    v["snapshot"] = json!(path);
+                }
+            }
+            Ok(pretty(v))
+        }
         "add_component" => {
             let id = add_from_json(c, a)?;
             if a.get("x").is_none() && a.get("y").is_none() && a.get("at").is_none() {

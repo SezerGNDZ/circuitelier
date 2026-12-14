@@ -381,6 +381,7 @@ impl Core {
             Kind::Battery => c.param = v.clamp(0.1, 1000.0),
             Kind::Resistor | Kind::Pot => c.param = v.clamp(0.01, 1e9),
             Kind::LcdI2c | Kind::Oled => c.param = v.round().clamp(1.0, 127.0),
+            Kind::Osc => c.param = v.clamp(0.001, 100.0),
             _ => return Err(t("This part has no adjustable value (volts/ohms)").into()),
         }
         self.touch();

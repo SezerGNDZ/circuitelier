@@ -65,6 +65,11 @@ pub struct Sim {
     audio_frac: f64,
     /// Buzzers whose sound comes from the waveform (part ids in the root circuit).
     pub audio_direct: Vec<u32>,
+    /// The Z80 computer built from the wiring, if the circuit has a Z80.
+    pub console: Option<crate::retro::console::Console>,
+    console_saved: HashMap<String, crate::retro::console::Saved>,
+    /// Gates of the Z80 and the video chip (their output pins are set by the console).
+    console_gates: (Option<usize>, Option<usize>),
 }
 
 pub const AUDIO_RATE: f64 = 44_100.0;
@@ -569,6 +574,21 @@ fn eval(g: &mut Gate, x: &[bool], root: &Circuit) -> Vec<bool> {
                 g.val.clone()
             }
         }
+        Kind::Osc => {
+            // runs while powered: VCC high, GND not
+            vec![v(0) && !v(1) && !g.val.first().copied().unwrap_or(false)]
+        }
+        Kind::Gamepad => {
+            // active low: a held button pulls its line to ground
+            let b = crate::retro::gamepad::buttons();
+            (0..g.outs.len()).map(|i| b >> i & 1 == 0).collect()
+        }
+        k if crate::retro::chips::is_glue(k) => {
+            let mut o = Vec::new();
+            crate::retro::chips::glue_eval(k, x, &mut o);
+            o.resize(g.outs.len(), false);
+            o
+        }
         _ => g.val.clone(),
     }
 }
@@ -684,8 +704,13 @@ impl Sim {
                 self.gate_count = gates.len();
                 self.gates = gates;
                 self.refresh(root);
+                self.build_console(root);
             }
             Err(e) => {
+                if let Some(c) = self.console.take() {
+                    c.save(&mut self.console_saved);
+                }
+                self.console_gates = (None, None);
                 self.error = Some(e);
                 self.elec = Elec::default();
                 self.gates.clear();
@@ -719,8 +744,13 @@ impl Sim {
         for p in &mut self.elec.parts {
             p.drive.iter_mut().for_each(|d| *d = Drive::HiZ);
         }
+        if let Some(c) = &mut self.console {
+            c.reset();
+        }
         self.ticks = 0;
         self.refresh(root);
+        self.set_console_pins();
+        self.recompute_nets();
     }
 
     /// Reads the sources and recomputes the net values (time doesn't advance).
@@ -766,7 +796,7 @@ impl Sim {
             x.clear();
             x.extend(g.ins.iter().map(|&n| nets[n]));
             let nv = eval(g, &x, root);
-            if !matches!(g.kind, Kind::Clock | Kind::Random) && nv != g.val {
+            if !matches!(g.kind, Kind::Clock | Kind::Random | Kind::Osc) && nv != g.val {
                 changed = true;
             }
             // if a signal is still travelling inside a delay, it hasn't settled
@@ -785,6 +815,23 @@ impl Sim {
         if self.run_mcus(root) {
             changed = true;
         }
+        if self.console.is_some() {
+            self.recompute_nets();
+            let dt = if self.mcu_cycles == 0 { 0.05 } else { self.mcu_cycles as f64 / F_CPU as f64 };
+            let mut pcm = Vec::new();
+            if let Some(c) = &mut self.console {
+                c.run(dt, &self.nets, &mut pcm, true);
+            }
+            if !pcm.is_empty() {
+                self.audio.extend_from_slice(&pcm);
+                let cap = (AUDIO_RATE * 0.5) as usize;
+                if self.audio.len() > cap {
+                    let d = self.audio.len() - cap;
+                    self.audio.drain(..d);
+                }
+            }
+            self.set_console_pins();
+        }
         let dt = if self.mcu_cycles == 0 { 0.05 } else { self.mcu_cycles as f32 / F_CPU as f32 };
         if self.elec.step_relays(dt) {
             changed = true;
@@ -792,6 +839,60 @@ impl Sim {
         self.ticks += 1;
         self.refresh(root);
         changed
+    }
+
+    /// Builds the Z80 computer from the wiring (after the netlist is compiled).
+    fn build_console(&mut self, root: &Circuit) {
+        use crate::retro::console::{self, GlueGate, Netlist};
+        if let Some(c) = self.console.take() {
+            c.save(&mut self.console_saved);
+        }
+        self.console_gates = (None, None);
+        if !root.components.iter().any(|c| c.kind == Kind::Z80) {
+            self.console_saved.clear();
+            return;
+        }
+        let n = self.nets.len();
+        let mut driven = vec![false; n];
+        let mut power = vec![false; n];
+        let mut glue = Vec::new();
+        for g in &self.gates {
+            for &o in &g.outs {
+                driven[o] = true;
+                if g.kind == Kind::Power {
+                    power[o] = true;
+                }
+            }
+            if console::is_comb(g.kind) {
+                glue.push(GlueGate { kind: g.kind, ins: g.ins.clone(), outs: g.outs.clone() });
+            }
+        }
+        let nl = Netlist { root, pins: &self.root_pins, glue, n_nets: n, driven, power, values: &self.nets };
+        self.console = console::build(&nl, &mut self.console_saved);
+        self.console_saved.clear();
+        if let Some(c) = &self.console {
+            let key = |id: Option<u32>| id.and_then(|id| self.gates.iter().position(|g| g.key == format!("/{id}")));
+            self.console_gates = (key(Some(c.z80_id)), key(c.vdp_id));
+        }
+        self.set_console_pins();
+        self.recompute_nets();
+    }
+
+    /// Shows the Z80 and video chip pin levels on their output nets.
+    fn set_console_pins(&mut self) {
+        let Some(c) = &self.console else { return };
+        if let Some(g) = self.console_gates.0.and_then(|i| self.gates.get_mut(i)) {
+            let v = c.z80_outputs();
+            if v.len() == g.outs.len() {
+                g.val = v;
+            }
+        }
+        if let Some(g) = self.console_gates.1.and_then(|i| self.gates.get_mut(i)) {
+            let v = c.vdp_outputs();
+            if v.len() == g.outs.len() {
+                g.val = v;
+            }
+        }
     }
 
     /// Runs until the circuit settles (or max ticks). (ticks run, did it settle)

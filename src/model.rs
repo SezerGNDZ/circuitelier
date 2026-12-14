@@ -137,6 +137,25 @@ pub enum Kind {
     LcdPar,
     LcdI2c,
     Oled,
+    // retro computer
+    Z80,
+    Eprom,
+    Sram,
+    Vdp,
+    Vram,
+    Psg,
+    Hc00,
+    Hc04,
+    Hc08,
+    Hc11,
+    Hc32,
+    Hc138,
+    Hc541,
+    Osc,
+    Ground,
+    Gamepad,
+    Tv,
+    Speaker,
     Custom,
 }
 
@@ -151,12 +170,13 @@ pub enum Cat {
     Io,
     Electric,
     Mcu,
+    Retro,
     Custom,
 }
 
 impl Cat {
-    pub const ORDER: [Cat; 9] =
-        [Cat::Electric, Cat::Mcu, Cat::Basic, Cat::Transistor, Cat::Gate, Cat::Memory, Cat::Arith, Cat::Route, Cat::Io];
+    pub const ORDER: [Cat; 10] =
+        [Cat::Electric, Cat::Mcu, Cat::Retro, Cat::Basic, Cat::Transistor, Cat::Gate, Cat::Memory, Cat::Arith, Cat::Route, Cat::Io];
     pub fn title(self) -> &'static str {
         match self {
             Cat::Basic => t("Logic basics"),
@@ -168,6 +188,7 @@ impl Cat {
             Cat::Io => t("Input / Output"),
             Cat::Electric => t("Electric (current)"),
             Cat::Mcu => t("Microcontroller"),
+            Cat::Retro => t("Retro computer"),
             Cat::Custom => t("My components"),
         }
     }
@@ -198,7 +219,7 @@ const Q4: &[&str] = &["Q0", "Q1", "Q2", "Q3"];
 const Y4: &[&str] = &["Y0", "Y1", "Y2", "Y3"];
 
 impl Kind {
-    pub const ALL: [Kind; 73] = [
+    pub const ALL: [Kind; 91] = [
         Kind::Arduino,
         Kind::LcdPar,
         Kind::LcdI2c,
@@ -271,6 +292,24 @@ impl Kind {
         Kind::Hex,
         Kind::NumDisp,
         Kind::SevenSeg,
+        Kind::Z80,
+        Kind::Eprom,
+        Kind::Sram,
+        Kind::Vdp,
+        Kind::Vram,
+        Kind::Psg,
+        Kind::Hc138,
+        Kind::Hc00,
+        Kind::Hc04,
+        Kind::Hc08,
+        Kind::Hc11,
+        Kind::Hc32,
+        Kind::Hc541,
+        Kind::Osc,
+        Kind::Ground,
+        Kind::Gamepad,
+        Kind::Tv,
+        Kind::Speaker,
         Kind::Custom,
     ];
 
@@ -362,6 +401,24 @@ impl Kind {
             Kind::LcdI2c => i("lcd_i2c", &["lcd_i2c_16x2", "i2c_lcd", "pcf8574"], "LCD 16x2 (I2C)", "16x2 LCD with a PCF8574 I2C board on the back: only 4 wires. GND, VCC to 5V, SDA to A4, SCL to A5. Address 0x27 (0x3F on some boards). Code: #include <LiquidCrystal_I2C.h>, LiquidCrystal_I2C lcd(0x27, 16, 2); lcd.init(); lcd.backlight();", Mcu, &[], &[], ""),
             Kind::Oled => i("oled_ssd1306", &["oled", "ssd1306", "oled_128x64"], "OLED 128x64", "0.96 inch SSD1306 I2C OLED, 128x64 pixels. GND, VCC to 5V, SCL to A5, SDA to A4. Address 0x3C. Code: #include <Adafruit_SSD1306.h>, Adafruit_SSD1306 display(128, 64, &Wire); display.begin(SSD1306_SWITCHCAPVCC, 0x3C); display.println(...); display.display();", Mcu, &[], &[], ""),
             Kind::Arduino => i("arduino_uno", &["arduino", "uno", "atmega328p"], "Arduino Uno", "Works like a real ATmega328P: write Arduino C++ or AVR assembly, compile it and run it. D0-D13 are digital pins and A0-A5 analog pins; 5V and GND supply power. An output pin can supply at most 40 mA.", Mcu, &[], &[], ""),
+            Kind::Z80 => i("z80", &["z80a", "cpu_z80", "zilog_z80"], "Z80 CPU", "Zilog Z80 8-bit processor (40-pin DIP, real pinout). A0-A15 address bus, D0-D7 data bus. Control outputs are active low: MREQ (memory cycle), IORQ (I/O cycle), RD, WR, M1. Inputs: CLK (needs a clock: an oscillator or the TMS9918A's CPUCLK), RESET, INT, NMI (active low; an input nothing drives counts as high). VCC to +5V, GND to ground. Address decoding (74HC138 etc.) decides which chip answers which address; the circuit is analysed and the CPU runs at full speed. One Z80 per circuit.", Retro, &[], &[], "Z80"),
+            Kind::Eprom => i("eprom_27c512", &["eprom", "27c512", "rom_chip", "cartridge"], "EPROM 27C512 (64 KB)", "Program / game memory, 64 KB (28-pin DIP, real pinout). A0-A15 address, D0-D7 data, CE and OE active low (both low: it drives the data bus). Load a ROM file (.sg / .bin) into it from the inspector or with the load_rom tool. A real SG-1000 cartridge is 0000-BFFF.", Retro, &[], &[], "27C512"),
+            Kind::Sram => i("sram_62256", &["sram", "62256", "ram_chip"], "SRAM 62256 (32 KB)", "Static RAM, 32 KB (28-pin DIP, real pinout). A0-A14 address, D0-D7 data, CE, OE and WE active low. Tie unused high address pins to ground to mirror a smaller RAM.", Retro, &[], &[], "62256"),
+            Kind::Vdp => i("tms9918a", &["vdp", "tms9918", "video_chip"], "TMS9918A Video Chip", "TI video display processor (40-pin DIP, real pinout): 256x192 pixels, 15 colours, 32 sprites, 16 KB video RAM of its own. TI numbering: CD0 is the MOST significant bit, so wire Z80 D7 to CD0 ... D0 to CD7. CSR / CSW active-low read / write selects, MODE (usually A0) picks data (0) or control (1). INT goes low at every frame (wire it to the Z80 INT). XTAL1 needs a 10.738635 MHz oscillator; CPUCLK gives XTAL/3 for the Z80. COMVID is the video output: wire it to a TV. Needs a VRAM chip wired pin for pin.", Retro, &[], &[], "9918A"),
+            Kind::Vram => i("vram_16k", &["vram", "video_ram", "4116"], "Video RAM 16 KB", "The TMS9918A's video memory (simplified: the eight 4116 DRAM chips as one part). Wire AD0-AD7, RD0-RD7, RAS, CAS and RW to the same-named pins of the TMS9918A; VCC to +5V, GND to ground.", Retro, &[], &[], "VRAM"),
+            Kind::Psg => i("sn76489", &["psg", "sn76489an", "sound_chip"], "SN76489 Sound Chip", "TI sound generator (16-pin DIP, real pinout): three square-wave tones and a noise channel. TI numbering: D0 is the MOST significant bit (Z80 D7 to D0 ... D0 to D7). CE and WE active low (write only). CLOCK needs 3.579545 MHz. AUDIO goes to a speaker.", Retro, &[], &[], "76489"),
+            Kind::Hc138 => i("74hc138", &["hc138", "ls138", "decoder_138"], "74HC138 Decoder", "3-to-8 line decoder (16-pin DIP): while G1 is high and G2A, G2B are low, the output Y0-Y7 picked by C B A goes LOW (the others stay high). The classic address decoder: A, B, C from high address lines, G2A from MREQ or IORQ.", Retro, &[], &[], "138"),
+            Kind::Hc00 => i("74hc00", &["hc00", "quad_nand"], "74HC00 (4x NAND)", "Four 2-input NAND gates (14-pin DIP): nY = NOT(nA AND nB).", Retro, &[], &[], "00"),
+            Kind::Hc04 => i("74hc04", &["hc04", "hex_inverter"], "74HC04 (6x NOT)", "Six inverters (14-pin DIP): nY = NOT nA.", Retro, &[], &[], "04"),
+            Kind::Hc08 => i("74hc08", &["hc08", "quad_and"], "74HC08 (4x AND)", "Four 2-input AND gates (14-pin DIP): nY = nA AND nB. With active-low signals it works as an OR: the output is low if either input is low.", Retro, &[], &[], "08"),
+            Kind::Hc11 => i("74hc11", &["hc11", "triple_and3"], "74HC11 (3x AND3)", "Three 3-input AND gates (14-pin DIP): nY = nA AND nB AND nC. With active-low chip selects: low if any input is low.", Retro, &[], &[], "11"),
+            Kind::Hc32 => i("74hc32", &["hc32", "quad_or"], "74HC32 (4x OR)", "Four 2-input OR gates (14-pin DIP): nY = nA OR nB. With active-low signals it is an AND: low only if both inputs are low (e.g. chip select AND RD).", Retro, &[], &[], "32"),
+            Kind::Hc541 => i("74hc541", &["hc541", "buffer_541", "octal_buffer"], "74HC541 Buffer", "Octal tri-state buffer (20-pin DIP): while OE1 and OE2 are both low, A1-A8 appear on Y1-Y8; otherwise the outputs are off. Puts switches or joystick lines onto the data bus (Y1 = bit 0).", Retro, &[], &[], "541"),
+            Kind::Osc => i("oscillator", &["osc", "crystal", "xtal", "crystal_oscillator"], "Crystal Oscillator", "Clock source (a can oscillator). The frequency in MHz is set with param (3.579545 by default; 10.738635 for the TMS9918A). VCC to +5V, GND to ground, OUT to the CLK / XTAL1 / CLOCK input.", Retro, &["VCC", "GND"], &["OUT"], "OSC"),
+            Kind::Ground => i("ground", &["gnd", "0v", "toprak"], "Ground", "0 V. Every chip's GND pin must be wired to a ground symbol.", Retro, &["GND"], &[], "GND"),
+            Kind::Gamepad => i("gamepad", &["joystick", "controller", "xbox", "joypad"], "Gamepad", "Your Xbox controller (or the keyboard: arrows, Z = A, X = B, A = X, S = Y, Enter = START, Backspace = BACK). Each output is LOW while its button is held and high otherwise, like a real Sega/Atari joystick (switch to ground with a pull-up). Read the lines through a 74HC541 buffer; wire START to the Z80 NMI for a pause button.", Retro, &["GND"], &["UP", "DOWN", "LEFT", "RIGHT", "A", "B", "X", "Y", "START", "BACK"], ""),
+            Kind::Tv => i("tv", &["television", "monitor", "screen"], "TV", "Shows the picture of a TMS9918A: wire VIDEO to its COMVID pin. Press F11 (or Play in the inspector) to play full screen.", Retro, &["VIDEO", "GND"], &[], "TV"),
+            Kind::Speaker => i("loudspeaker", &["audio_out", "audio_speaker"], "Speaker", "Plays the sound of an SN76489: wire IN to its AUDIO pin.", Retro, &["IN", "GND"], &[], ""),
             Kind::Custom => i("custom", &[], "Custom Component", "A component you made yourself.", Cat::Custom, &[], &[], ""),
         }
     }
@@ -390,6 +447,9 @@ impl Kind {
 
     /// Fixed input/output pin names (except Custom).
     pub fn io(self) -> (&'static [&'static str], &'static [&'static str]) {
+        if crate::retro::chips::dip(self).is_some() {
+            return crate::retro::chips::dip_io(self);
+        }
         let i = self.info();
         (i.ins, i.outs)
     }
@@ -462,6 +522,7 @@ impl Kind {
             Kind::Resistor => 220.0,
             Kind::Pot => 10_000.0,
             Kind::LcdI2c => 39.0, // 0x27
+            Kind::Osc => 3.579545,
             Kind::Oled => 60.0,   // 0x3C
             _ => 0.0,
         }
@@ -469,7 +530,7 @@ impl Kind {
 
     /// Parts whose pin names should be written on the body.
     pub fn shows_pin_names(self) -> bool {
-        matches!(self.info().cat, Cat::Memory | Cat::Arith | Cat::Route)
+        matches!(self.info().cat, Cat::Memory | Cat::Arith | Cat::Route | Cat::Retro)
             || matches!(self, Kind::NumDisp | Kind::SevenSeg | Kind::Mux2)
     }
 }
@@ -722,6 +783,11 @@ pub fn layout(p: &Project, c: &Component) -> Layout {
         Kind::PinIn | Kind::PinOut | Kind::Delay | Kind::Random => (3.0, 2.0),
         Kind::Hex | Kind::HexIn => (3.0, 5.0),
         Kind::NumDisp => (5.0, 9.0),
+        Kind::Tv => (16.0, 13.0),
+        Kind::Gamepad => (7.0, n + 1.0),
+        Kind::Osc => (4.0, 3.0),
+        Kind::Ground => (2.0, 2.0),
+        Kind::Speaker => (3.0, 3.0),
         Kind::SevenSeg => (4.0, 8.0),
         Kind::Custom => {
             let name_w = (c.def.chars().count() as f32 * 0.45 + 1.5).ceil();
@@ -737,6 +803,21 @@ pub fn layout(p: &Project, c: &Component) -> Layout {
     };
     if c.kind.is_electric() {
         return rotate(electric_layout(c.kind), c);
+    }
+    if let Some(pins) = crate::retro::chips::dip(c.kind) {
+        // DIP chip: pin 1 at the top left, counting down, then up the right side
+        let n = pins.len();
+        let half = n / 2;
+        let w = crate::retro::chips::dip_width(c.kind);
+        let pins = pins
+            .iter()
+            .enumerate()
+            .map(|(i, (name, dir))| {
+                let (dx, dy) = if i < half { (0.0, i as f32 + 1.0) } else { (w, (n - i) as f32) };
+                PinInfo { name: name.to_string(), output: *dir == crate::retro::chips::Dir::Out, elec: false, dx, dy }
+            })
+            .collect();
+        return Layout { w, h: half as f32 + 1.0, pins };
     }
     if matches!(c.kind, Kind::Npn | Kind::Pnp) {
         // like the real symbol: B on the left, C on top, E at the bottom

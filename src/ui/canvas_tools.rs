@@ -285,7 +285,7 @@ impl App {
         ui.painter().rect(zr, 8.0, panel_bg, stroke);
         let center = rect.center();
         let mut zoom_to = |app: &mut Self, nz: f32| {
-            let nz = nz.clamp(6.0, 90.0);
+            let nz = nz.clamp(6.0, 140.0);
             let g = (center - (rect.min + app.offset)) / app.zoom;
             app.zoom = nz;
             app.offset = center - rect.min - g * nz;

@@ -576,6 +576,49 @@ pub fn draw_with(pen: &Pen, kind: Kind) {
                 seg7(pen, x, 0.3, x + 0.2, 0.7);
             }
         }
+        Kind::Z80 | Kind::Eprom | Kind::Sram | Kind::Vdp | Kind::Vram | Kind::Psg | Kind::Hc00 | Kind::Hc04 | Kind::Hc08
+        | Kind::Hc11 | Kind::Hc32 | Kind::Hc138 | Kind::Hc541 => {
+            // DIP package with a notch
+            pen.rect(0.28, 0.1, 0.72, 0.9);
+            pen.path(arc(0.5, 0.1, 0.07, 0.0, 180.0, 8), false);
+            for k in 0..5 {
+                let y = 0.2 + k as f32 * 0.15;
+                pen.line(&[(0.14, y), (0.28, y)]);
+                pen.line(&[(0.72, y), (0.86, y)]);
+            }
+        }
+        Kind::Osc => {
+            pen.rect(0.18, 0.28, 0.82, 0.72);
+            pen.line(&[(0.3, 0.6), (0.3, 0.4), (0.42, 0.4), (0.42, 0.6), (0.54, 0.6), (0.54, 0.4), (0.66, 0.4), (0.66, 0.6), (0.72, 0.6)]);
+        }
+        Kind::Ground => {
+            pen.line(&[(0.5, 0.15), (0.5, 0.5)]);
+            pen.line(&[(0.22, 0.5), (0.78, 0.5)]);
+            pen.line(&[(0.32, 0.64), (0.68, 0.64)]);
+            pen.line(&[(0.42, 0.78), (0.58, 0.78)]);
+        }
+        Kind::Gamepad => {
+            let mut v = vec![(0.2, 0.32), (0.8, 0.32)];
+            v.extend(arc(0.78, 0.52, 0.2, -90.0, 90.0, 10));
+            v.extend([(0.64, 0.68), (0.36, 0.68)]);
+            v.extend(arc(0.22, 0.52, 0.2, 90.0, 270.0, 10));
+            pen.path(v, true);
+            pen.line(&[(0.22, 0.5), (0.38, 0.5)]);
+            pen.line(&[(0.3, 0.42), (0.3, 0.58)]);
+            pen.dot(0.66, 0.46, 0.035);
+            pen.dot(0.74, 0.55, 0.035);
+        }
+        Kind::Tv => {
+            pen.rect(0.12, 0.2, 0.88, 0.74);
+            pen.rect(0.2, 0.27, 0.8, 0.67);
+            pen.line(&[(0.36, 0.86), (0.64, 0.86)]);
+            pen.line(&[(0.5, 0.74), (0.5, 0.86)]);
+        }
+        Kind::Speaker => {
+            pen.poly(&[(0.16, 0.38), (0.34, 0.38), (0.56, 0.18), (0.56, 0.82), (0.34, 0.62), (0.16, 0.62)]);
+            pen.path(arc(0.56, 0.5, 0.16, -45.0, 45.0, 8), false);
+            pen.path(arc(0.56, 0.5, 0.28, -45.0, 45.0, 8), false);
+        }
         Kind::Custom => {
             let mut v = vec![(0.22, 0.3), (0.42, 0.3)];
             v.extend(arc(0.5, 0.3, 0.08, 180.0, 360.0, 10));
@@ -617,6 +660,7 @@ pub fn accent(kind: Kind) -> Color32 {
             Cat::Arith => Color32::from_rgb(255, 150, 150),
             Cat::Route => Color32::from_rgb(120, 230, 210),
             Cat::Custom => Color32::from_rgb(170, 170, 255),
+            Cat::Retro => Color32::from_rgb(255, 170, 90),
             _ => Color32::from_rgb(200, 205, 220),
         },
     }

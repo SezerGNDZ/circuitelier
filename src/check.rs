@@ -62,6 +62,12 @@ pub fn check(core: &mut Core) -> Vec<Issue> {
     }
     // make sure the readings are up to date
     core.step(1);
+    // the Z80 computer: what the wiring analysis found
+    if let Some(con) = &core.sim.console {
+        for n in &con.notes {
+            out.push(Issue { sev: if n.error { Sev::Error } else { Sev::Warning }, comp: Some(n.comp), msg: n.msg.clone(), fix: n.fix.clone() });
+        }
+    }
     let circuit = core.circuit().clone();
     let elec = &core.sim.elec;
     let label = |id: Option<u32>| -> String {
