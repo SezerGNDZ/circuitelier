@@ -581,7 +581,19 @@ impl Core {
         self.acc += dt * self.tps;
         let n = self.acc.floor();
         self.acc -= n;
-        self.step((n as u64).min(50_000));
+        // run in chunks within a time budget so a big circuit at a high speed slows down
+        // instead of freezing the window
+        let t0 = std::time::Instant::now();
+        let mut left = (n as u64).min(500_000);
+        while left > 0 {
+            let k = left.min(256);
+            self.step(k);
+            left -= k;
+            if t0.elapsed().as_secs_f32() > 0.012 {
+                self.acc = 0.0;
+                break;
+            }
+        }
     }
 
     pub fn reset_sim(&mut self) {

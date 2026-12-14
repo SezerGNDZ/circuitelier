@@ -1835,6 +1835,19 @@ impl App {
         }
         let comps: Vec<(u32, Kind, u32, bool, String)> =
             core.circuit().components.iter().filter(|c| matches!(c.kind, Kind::Keypad | Kind::EButton)).map(|c| (c.id, c.kind, c.value, c.on, c.data.clone())).collect();
+        // a gamepad part also answers to the keyboard on the canvas: arrows, Z = A, X = B, Enter = START
+        if core.circuit().components.iter().any(|c| c.kind == Kind::Gamepad) {
+            use crate::retro::gamepad as gp;
+            let map = [(Key::ArrowUp, gp::UP), (Key::ArrowDown, gp::DOWN), (Key::ArrowLeft, gp::LEFT), (Key::ArrowRight, gp::RIGHT), (Key::Z, gp::A), (Key::X, gp::B), (Key::Enter, gp::START)];
+            let mut m = 0;
+            for (k, b) in map {
+                used.push(k);
+                if down(k) {
+                    m |= b;
+                }
+            }
+            gp::set_keyboard(m);
+        }
         let has_keypad = comps.iter().any(|c| c.1 == Kind::Keypad);
         if has_keypad {
             used.extend(crate::model::KEYPAD_KEYS.iter().filter_map(|c| keypad_pc_key(*c)));

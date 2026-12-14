@@ -268,7 +268,7 @@ impl App {
                         }
                         ui.add_space(4.0);
                         ui.spacing_mut().slider_width = 80.0;
-                        ui.add(egui::Slider::new(&mut core.tps, 1.0..=2000.0).logarithmic(true).show_value(false))
+                        ui.add(egui::Slider::new(&mut core.tps, 1.0..=200_000.0).logarithmic(true).show_value(false))
                             .on_hover_text(tf!("Speed: {tps:.0} ticks per second", tps = core.tps));
                         ui.label(RichText::new(tf!("{tps:.0}/s", tps = core.tps)).small().color(theme::weak()));
                         ui.add_space(2.0);

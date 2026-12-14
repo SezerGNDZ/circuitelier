@@ -880,7 +880,7 @@ pub fn run_script(path: &str) {
         let r = run_tool(&mut c, &name, &a);
         println!("== {name} ({:.2} s)", t0.elapsed().as_secs_f64());
         match r {
-            Ok(s) => println!("{}", if s.len() > 6000 { format!("{}...", &s[..6000]) } else { s }),
+            Ok(s) => println!("{}", s),
             Err(e) => println!("ERROR: {e}"),
         }
     }
@@ -1162,7 +1162,7 @@ fn run_tool(c: &mut Core, name: &str, a: &Value) -> Result<String, String> {
             c.running = b(a, "running").ok_or("Missing 'running'")?;
             c.flush_eeprom();
             if let Some(t) = a.get("ticks_per_second").and_then(|v| v.as_f64()) {
-                c.tps = (t as f32).clamp(1.0, 2000.0);
+                c.tps = (t as f32).clamp(1.0, 200_000.0);
             }
             Ok(format!("running={}, ticks_per_second={}", c.running, c.tps))
         }

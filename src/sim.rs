@@ -70,6 +70,11 @@ pub struct Sim {
     console_saved: HashMap<String, crate::retro::console::Saved>,
     /// Gates of the Z80 and the video chip (their output pins are set by the console).
     console_gates: (Option<usize>, Option<usize>),
+    /// Fast path for pure logic circuits: the gates driving each net (gate, output),
+    /// the logic sources, and the gates whose outputs changed. Empty: not built yet.
+    drivers: Vec<Vec<(u32, u16)>>,
+    sources: Vec<usize>,
+    dirty: Vec<usize>,
 }
 
 pub const AUDIO_RATE: f64 = 44_100.0;
@@ -595,6 +600,7 @@ fn eval(g: &mut Gate, x: &[bool], root: &Circuit) -> Vec<bool> {
 
 impl Sim {
     pub fn compile(&mut self, p: &Project, root: &Circuit, version: u64) {
+        self.drivers.clear();
         let mut old: HashMap<String, Saved> = HashMap::new();
         for g in self.gates.drain(..) {
             old.insert(g.key, Saved { val: g.val, counter: g.counter, mem: g.mem, prev_clk: g.prev_clk });
@@ -774,6 +780,35 @@ impl Sim {
         }
     }
 
+    fn build_drivers(&mut self) {
+        self.drivers = vec![Vec::new(); self.nets.len()];
+        self.sources.clear();
+        for (gi, g) in self.gates.iter().enumerate() {
+            for (k, &o) in g.outs.iter().enumerate() {
+                self.drivers[o].push((gi as u32, k as u16));
+            }
+            if g.kind.is_logic_source() || g.kind == Kind::Power {
+                self.sources.push(gi);
+            }
+        }
+        // the nets must match the gates before going incremental
+        self.recompute_nets();
+    }
+
+    /// Updates the nets driven by the gates in `dirty`.
+    fn apply_dirty(&mut self) {
+        for &gi in &self.dirty {
+            let g = &self.gates[gi];
+            for (k, &o) in g.outs.iter().enumerate() {
+                self.nets[o] = if g.val.get(k).copied().unwrap_or(false) {
+                    true
+                } else {
+                    self.drivers[o].iter().any(|&(d, j)| self.gates[d as usize].val.get(j as usize).copied().unwrap_or(false))
+                };
+            }
+        }
+    }
+
     fn recompute_nets(&mut self) {
         self.nets.iter_mut().for_each(|n| *n = false);
         for g in &self.gates {
@@ -787,12 +822,56 @@ impl Sim {
 
     /// Advances one tick. Returns true if an output other than clock/random changed.
     pub fn tick(&mut self, root: &Circuit) -> bool {
-        self.refresh(root);
+        // pure logic (no Arduino, Z80 or electric parts): only the nets of gates that
+        // changed are updated
+        let fast = self.mcus.is_empty() && self.console.is_none() && self.elec.parts.is_empty();
+        if fast {
+            if self.drivers.len() != self.nets.len() {
+                self.build_drivers();
+            }
+            self.dirty.clear();
+            for &gi in &self.sources {
+                let g = &mut self.gates[gi];
+                let nv = if g.kind == Kind::Power { vec![true; g.outs.len()] } else { source_bits(g.kind, source_value(g.src, root), g.outs.len()) };
+                if nv != g.val {
+                    g.val = nv;
+                    self.dirty.push(gi);
+                }
+            }
+            self.apply_dirty();
+        } else {
+            self.refresh(root);
+        }
+        self.dirty.clear();
         let nets = &self.nets;
         let mut changed = false;
-        let mut new_vals: Vec<Vec<bool>> = Vec::with_capacity(self.gates.len());
         let mut x: Vec<bool> = Vec::new();
-        for g in &mut self.gates {
+        // Every gate reads the nets as they were before this tick and they are only
+        // recomputed afterwards, so new values can be written straight away.
+        for (gi, g) in self.gates.iter_mut().enumerate() {
+            // plain gates: no allocation
+            let n = |k: usize| g.ins.get(k).is_some_and(|&j| nets[j]);
+            let fast = match g.kind {
+                Kind::Buf => Some(n(0)),
+                Kind::Not => Some(!n(0)),
+                Kind::And => Some(n(0) && n(1)),
+                Kind::Or => Some(n(0) || n(1)),
+                Kind::Nand => Some(!(n(0) && n(1))),
+                Kind::Nor => Some(!(n(0) || n(1))),
+                Kind::Xor => Some(n(0) != n(1)),
+                Kind::Xnor => Some(n(0) == n(1)),
+                Kind::And3 => Some(n(0) && n(1) && n(2)),
+                Kind::Or3 => Some(n(0) || n(1) || n(2)),
+                _ => None,
+            };
+            if let (Some(b), Some(v)) = (fast, g.val.first_mut()) {
+                if *v != b {
+                    *v = b;
+                    changed = true;
+                    self.dirty.push(gi);
+                }
+                continue;
+            }
             x.clear();
             x.extend(g.ins.iter().map(|&n| nets[n]));
             let nv = eval(g, &x, root);
@@ -807,10 +886,15 @@ impl Sim {
                     changed = true;
                 }
             }
-            new_vals.push(nv);
-        }
-        for (g, nv) in self.gates.iter_mut().zip(new_vals) {
+            if nv != g.val {
+                self.dirty.push(gi);
+            }
             g.val = nv;
+        }
+        if fast {
+            self.apply_dirty();
+            self.ticks += 1;
+            return changed;
         }
         if self.run_mcus(root) {
             changed = true;
